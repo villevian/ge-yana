@@ -26,9 +26,9 @@ Prompt: <select id="m1"><option value="uk">Ukrainian</option><option value="df">
 <div class="card" id="c1"></div><button class="btn" onclick="show('c1')">👁 Show</button><button class="btn g" onclick="ans1(1)">✓ Got it</button><button class="btn r" onclick="ans1(0)">✗ Again</button>
 <div class="again" id="w1"></div></section>
 
-<section id="d2" class="sec"><h2>2 · Complete the chunk</h2><p class="how">Read the sentence aloud and fill the gap with the full phrase. Then click “Show”.</p>
+<section id="d2" class="sec"><h2>2 · Complete the chunk</h2><p class="how">Read the sentence aloud and fill the gap with the full phrase. Stuck? Click “🇺🇦 Hint” for the Ukrainian meaning. Then click “Show English”.</p>
 <div class="bar"><span class="stat" id="s2"></span><button class="btn l" onclick="deal2()">↺ New round</button></div>
-<div class="card" id="c2"></div><button class="btn" onclick="show('c2')">👁 Show</button><button class="btn g" onclick="ans2(1)">✓ Got it</button><button class="btn r" onclick="ans2(0)">✗ Again</button></section>
+<div class="card" id="c2"></div><button class="btn l" onclick="document.querySelector('#c2 .uk2').style.display='block'">🇺🇦 Hint</button><button class="btn" onclick="show('c2')">👁 Show English</button><button class="btn g" onclick="ans2(1)">✓ Got it</button><button class="btn r" onclick="ans2(0)">✗ Again</button></section>
 
 <section id="d3" class="sec"><h2>3 · Replace it</h2><p class="how">The teacher reads the sentence. Say it again — replace the words in <i>italics</i> with a phrase from Unit 1. Click a sentence to check.</p><div id="l3"></div></section>
 
@@ -45,7 +45,7 @@ function ans1(g){if(!cur1)return;if(g)ok1++;else{miss1.add(cur1.en);q1.splice(Ma
 function upd1(){$("s1").textContent=`✓ ${ok1} · left ${q1.length+(cur1?1:0)}`;$("w1").innerHTML=miss1.size?"<b>To review:</b> "+[...miss1].join(" · "):"Words you miss will appear here."}
 let q2=[],cur2=null,ok2=0;function deal2(){q2=sh(C.filter(c=>c.gap));ok2=0;next2()}
 function next2(){cur2=q2.shift();if(!cur2){$("c2").innerHTML='<div class="p">🎉 Round complete!</div>';$("s2").textContent="";return}
- $("c2").className="card";$("c2").innerHTML=`<div class="tag">${cur2.l} · ${cur2.uk}</div><div class="p">${cur2.gap}</div><div class="a"><b>${cur2.en}</b><i>${cur2.ex}</i></div>`;$("s2").textContent=`✓ ${ok2} · left ${q2.length+1}`}
+ $("c2").className="card";$("c2").innerHTML=`<div class="tag">${cur2.l}</div><div class="p">${cur2.gap}</div><div class="uk2" style="display:none;margin-top:8px;color:#2b5bb5;font-weight:500">🇺🇦 ${cur2.uk}</div><div class="a"><b>${cur2.en}</b><i>${cur2.ex}</i></div>`;$("s2").textContent=`✓ ${ok2} · left ${q2.length+1}`}
 function ans2(g){if(!cur2)return;if(g)ok2++;else q2.splice(Math.min(3,q2.length),0,cur2);next2()}
 $("l3").innerHTML=sh(SUBS).map(([q,a],i)=>`<div class="row" onclick="this.classList.toggle('open')">${i+1}. ${q}<div class="m">→ ${a}</div></div>`).join("");
 $("l4").innerHTML=QA.map(([q,a],i)=>`<div class="row" onclick="this.classList.toggle('open')">${i+1}. ${q}<div class="m">→ ${a}</div></div>`).join("");
