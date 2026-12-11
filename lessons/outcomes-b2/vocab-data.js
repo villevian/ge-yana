@@ -1000,6 +1000,112 @@ const VOCAB = {
         {i:["u10-42","u10-45","u10-46","u10-47"],task:"Абзац мотиваційного листа на стажування (5 речень).",m:"I take an active interest in digital marketing. At university I developed transferable skills such as teamwork and research. I'm punctual and reliable, and I believe I can make a valuable contribution to your team."}
       ]
     }
+  },
+  {
+    u: 11, title: "Travel and transport",
+    parts: { A: "pp. 108–109", B: "pp. 110–111", C: "pp. 112–113" },
+    items: [
+      {id:"u11-01",p:"A",k:"c",en:"bend the wheel",ua:"погнути колесо",def:"damage a wheel so it's no longer straight"},
+      {id:"u11-02",p:"A",k:"c",en:"the chain came off",ua:"злетів ланцюг",def:"the bike chain got separated"},
+      {id:"u11-03",p:"A",k:"c",en:"insurance cover",ua:"страхове покриття",def:"what your insurance pays for"},
+      {id:"u11-04",p:"A",k:"pv",en:"the engine cut out",ua:"двигун заглух",def:"the engine suddenly stopped"},
+      {id:"u11-05",p:"A",k:"c",en:"a dent in",ua:"вм'ятина на",def:"a hollow place where something was hit"},
+      {id:"u11-06",p:"A",k:"c",en:"a returnable deposit",ua:"застава, яку повертають",def:"money you get back if nothing is damaged"},
+      {id:"u11-07",p:"A",k:"w",en:"dodgy",ua:"підозрілий, ненадійний",def:"not reliable or not honest"},
+      {id:"u11-08",p:"A",k:"c",en:"pay the excess",ua:"сплатити франшизу",def:"pay the first part of an insurance claim"},
+      {id:"u11-09",p:"A",k:"c",en:"fuel consumption",ua:"витрата пального",def:"how much fuel a car uses"},
+      {id:"u11-10",p:"A",k:"c",en:"change gear",ua:"перемкнути передачу",def:"move to a different gear"},
+      {id:"u11-11",p:"A",k:"c",en:"a loose chain",ua:"розхитаний ланцюг",def:"a chain that isn't fixed firmly"},
+      {id:"u11-12",p:"A",k:"c",en:"regular maintenance",ua:"регулярне техобслуговування",def:"checking and fixing something often"},
+      {id:"u11-13",p:"A",k:"c",en:"car rental",ua:"прокат авто",def:"paying to use a car for a time"},
+      {id:"u11-14",p:"A",k:"pv",en:"run out of",ua:"закінчитися (про запас)",def:"have none left"},
+      {id:"u11-15",p:"A",k:"c",en:"read the small print",ua:"читати дрібний шрифт",def:"read the detailed conditions of a contract"},
+      {id:"u11-16",p:"A",k:"c",en:"a stiff handle",ua:"туга ручка",def:"a handle that's hard to move"},
+      {id:"u11-17",p:"A",k:"c",en:"fill up the tank",ua:"заправити повний бак",def:"put in as much fuel as possible"},
+      {id:"u11-18",p:"A",k:"c",en:"a flat tyre",ua:"спущене колесо",def:"a tyre with no air"},
+      {id:"u11-19",p:"A",k:"c",en:"unlimited mileage",ua:"необмежений пробіг",def:"you can drive as far as you want"},
+      {id:"u11-20",p:"A",k:"c",en:"be upgraded to",ua:"отримати безкоштовне покращення до",def:"get a better version"},
+      {id:"u11-21",p:"B",k:"c",en:"a breakdown service",ua:"служба техдопомоги на дорозі",def:"a service that helps when your car breaks down"},
+      {id:"u11-22",p:"B",k:"c",en:"bring back memories",ua:"навіювати спогади",def:"make you remember the past"},
+      {id:"u11-23",p:"B",k:"c",en:"catch the travel bug",ua:"заразитися подорожами",def:"start loving to travel"},
+      {id:"u11-24",p:"B",k:"c",en:"dread doing",ua:"страшенно не хотіти, боятися",def:"worry a lot about doing something"},
+      {id:"u11-25",p:"B",k:"ph",en:"drop everything",ua:"кинути все",def:"stop all you're doing to deal with something"},
+      {id:"u11-26",p:"B",k:"c",en:"an eclectic mix",ua:"еклектичне поєднання",def:"a mix of very different styles"},
+      {id:"u11-27",p:"B",k:"c",en:"embark on",ua:"вирушити в, розпочати",def:"start a journey or project"},
+      {id:"u11-28",p:"B",k:"ph",en:"fingers crossed",ua:"тримаю кулаки",def:"I hope it happens"},
+      {id:"u11-29",p:"B",k:"c",en:"fulfil your dream",ua:"здійснити мрію",def:"achieve what you dreamed of"},
+      {id:"u11-30",p:"B",k:"ph",en:"get out of a tight corner",ua:"вибратися зі скрути",def:"escape a difficult situation"},
+      {id:"u11-31",p:"B",k:"c",en:"hitch a ride",ua:"проїхати автостопом",def:"get a free lift from a driver"},
+      {id:"u11-32",p:"B",k:"c",en:"gain insight into",ua:"краще зрозуміти, отримати уявлення про",def:"understand something better"},
+      {id:"u11-33",p:"B",k:"ph",en:"make it",ua:"встигнути, дістатися",def:"arrive in time"},
+      {id:"u11-34",p:"B",k:"ph",en:"never look back",ua:"ні разу не пошкодувати",def:"have no regrets after a change"},
+      {id:"u11-35",p:"B",k:"c",en:"a sense of purpose",ua:"відчуття сенсу",def:"feeling your life has an aim"},
+      {id:"u11-36",p:"B",k:"c",en:"lift restrictions",ua:"зняти обмеження",def:"stop official limits"},
+      {id:"u11-37",p:"B",k:"c",en:"restore your faith in",ua:"повернути віру в",def:"make you believe in something again"},
+      {id:"u11-38",p:"B",k:"c",en:"on a shoestring",ua:"з мінімальним бюджетом",def:"with very little money"},
+      {id:"u11-39",p:"B",k:"c",en:"be stranded",ua:"застрягти (без змоги виїхати)",def:"be stuck with no way to leave"},
+      {id:"u11-40",p:"B",k:"c",en:"be shortlisted for",ua:"потрапити до короткого списку",def:"be one of the final candidates"},
+      {id:"u11-41",p:"C",k:"pv",en:"come across",ua:"натрапити на",def:"find or meet by chance"},
+      {id:"u11-42",p:"C",k:"c",en:"cut someone up",ua:"підрізати когось",def:"drive dangerously in front of another car"},
+      {id:"u11-43",p:"C",k:"c",en:"flash your lights",ua:"блимнути фарами",def:"turn headlights on and off as a signal"},
+      {id:"u11-44",p:"C",k:"c",en:"lose your licence",ua:"позбутися прав",def:"be officially stopped from driving"},
+      {id:"u11-45",p:"C",k:"c",en:"lose your nerve",ua:"злякатися в останню мить",def:"suddenly become too scared to do something"},
+      {id:"u11-46",p:"C",k:"c",en:"qualify as",ua:"здобути фах (когось)",def:"pass exams to work in a profession"},
+      {id:"u11-47",p:"C",k:"pv",en:"run over",ua:"збити (автівкою)",def:"hit with a vehicle"},
+      {id:"u11-48",p:"C",k:"c",en:"swerve to avoid",ua:"різко вивернути, щоб уникнути",def:"change direction suddenly to miss something"},
+      {id:"u11-49",p:"C",k:"c",en:"be towed away",ua:"бути евакуйованим (про авто)",def:"be taken away by another vehicle"},
+      {id:"u11-50",p:"C",k:"c",en:"get worked up about",ua:"завестися через",def:"become angry or stressed"},
+      {id:"u11-51",p:"C",k:"ph",en:"not make any allowances for",ua:"не робити знижок на",def:"not accept something as an excuse"}
+    ],
+    q: {
+      understand: [
+        {i:"u11-15",q:"'It was all in the small print.' The information was…",o:["hidden in the detailed conditions","printed very large","in a small shop","missing"],a:0,why:"small print — дрібні умови договору."},
+        {i:"u11-38",q:"Travelling on a shoestring means travelling…",o:["with very little money","with a lot of luggage","without shoes","by boat"],a:0,why:"on a shoestring — дуже економно."},
+        {i:"u11-34",q:"'We moved to the coast and never looked back.' They…",o:["never regretted it","never returned home","didn't look at the sea","were scared"],a:0,why:"never look back — не шкодувати."},
+        {i:"u11-45",q:"'He lost his nerve at the last moment.' He…",o:["became too scared to do it","lost his temper","forgot what to do","fell asleep"],a:0,why:"lose your nerve — злякатися."},
+        {i:"u11-42",q:"If a driver cuts you up, they…",o:["suddenly pull in front of you dangerously","hit your car","damage your tyres","overtake you legally"],a:0,why:"cut up — підрізати."},
+        {i:"u11-08",q:"If the excess on your car insurance is €200, …",o:["you pay the first €200 of any claim yourself","you get €200 extra","the policy costs €200 a year","you can't claim more than €200"],a:0,why:"excess — франшиза."}
+      ],
+      apply: [
+        {i:"u11-04",s:"The engine suddenly ___ out on the motorway.",a:"cut"},
+        {i:"u11-14",s:"We almost ___ out of petrol in the mountains.",a:"ran"},
+        {i:"u11-17",s:"Don't forget to fill ___ the tank before returning the car.",a:"up"},
+        {i:"u11-18",s:"We got a ___ tyre ten kilometres from the hotel.",a:"flat"},
+        {i:"u11-19",s:"The rental includes ___ mileage.",a:"unlimited"},
+        {i:"u11-23",s:"After her trip to Peru, she caught the travel ___.",a:"bug"},
+        {i:"u11-27",s:"They're about to embark ___ a round-the-world trip.",a:"on"},
+        {i:"u11-31",s:"We hitched a ___ to the next town.",a:"ride"},
+        {i:"u11-33",s:"We just ___ it to the airport before check-in closed.",a:"made"},
+        {i:"u11-39",s:"Hundreds of passengers were ___ at the airport because of the snow.",a:"stranded"},
+        {i:"u11-44",s:"If you keep speeding, you'll lose your ___.",a:"licence"},
+        {i:"u11-49",s:"My car was ___ away because I parked on the pavement.",a:"towed"}
+      ],
+      analyse: [
+        {i:"u11-07",t:"replace",s:"The brakes on this bike look a bit *unreliable*.",a:"dodgy"},
+        {i:"u11-41",t:"replace",s:"I *found by chance* a lovely café near the station.",a:"came across"},
+        {i:"u11-25",t:"replace",s:"When he called, I *stopped everything I was doing* and went to help.",a:"dropped everything"},
+        {i:"u11-24",t:"replace",s:"I *really hate the thought of* driving in the city centre.",a:"dread"},
+        {i:"u11-48",t:"replace",s:"I *suddenly turned the wheel* to avoid a dog.",a:"swerved"},
+        {i:"u11-50",t:"replace",s:"Don't *get so angry and stressed* about the delay.",a:"get so worked up"},
+        {i:"u11-24",t:"fix",s:"I dread to drive in the snow.",a:"I dread driving in the snow.",why:"dread + -ing (виняток — стала фраза I dread to think)"},
+        {i:"u11-46",t:"fix",s:"She qualified like a pilot last year.",a:"She qualified as a pilot last year.",why:"qualify as"},
+        {i:"u11-40",t:"fix",s:"Her book was shortlisted to the award.",a:"Her book was shortlisted for the award.",why:"shortlisted for"},
+        {i:"u11-32",t:"fix",s:"The trip gave me an insight in local life.",a:"The trip gave me an insight into local life.",why:"insight into"}
+      ],
+      evaluate: [
+        {i:["u11-15","u11-08"],q:"Do you always read the small print before renting a car?",m:"I do now. Last year I didn't read the small print and had to pay a huge excess for a tiny scratch."},
+        {i:["u11-38","u11-31"],q:"Is travelling on a shoestring and hitching rides worth the risk?",m:"Travelling on a shoestring is great when you're young, but I wouldn't hitch a ride alone – it's not worth the risk."},
+        {i:["u11-23","u11-25"],q:"Would you drop everything to travel for a year?",m:"Honestly, yes – I caught the travel bug at 19. But I'd need some savings before I drop everything."},
+        {i:["u11-44"],q:"Should drivers who speed lose their licence immediately?",m:"For serious speeding, yes. A fine isn't enough – losing your licence makes people really think."},
+        {i:["u11-36"],q:"Should cities impose restrictions on cars in the centre?",m:"I think so. When cities impose restrictions on cars, the air gets cleaner and streets become nicer for walking."},
+        {i:["u11-35"],q:"Can travel give people a sense of purpose?",m:"It can. Volunteering abroad gave my friend a real sense of purpose – she came back and changed careers."}
+      ],
+      create: [
+        {i:["u11-04","u11-18","u11-21","u11-39"],task:"Історія про поломку авто в дорозі (5 речень).",m:"Halfway to the coast the engine cut out. Then we noticed we had a flat tyre too. We called the breakdown service, but they took four hours, so we were stranded by the road all evening."},
+        {i:["u11-06","u11-05","u11-15","u11-08"],task:"Діалог у прокаті авто: клієнт і працівник (6 реплік).",m:"Client: Is the deposit returnable? Agent: Yes, if there's no damage. Client: There's already a dent in the door. Agent: I'll note it. Client: And the excess? Agent: €300 – it's in the small print."},
+        {i:["u11-27","u11-38","u11-41","u11-34"],task:"Пост блогера про початок великої подорожі (5 речень).",m:"Today we embark on a six-month trip around South America – on a shoestring, of course! Yesterday I came across our old travel diary and got so excited. A year ago we quit our jobs, and we've never looked back."}
+      ]
+    }
   }
   ]
 };
