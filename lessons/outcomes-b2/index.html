@@ -153,6 +153,7 @@ function pbar(items){const s=stats(items);return `<div class="pbar"><i class="m"
 
 /* ===== tasks: unit.tasks (new format) or adapter from unit.q ===== */
 function autoFlips(u){const out=[];u.items.forEach(it=>{out.push({id:it.id+"-ua",level:1,ui:"flip",prompt:it.ua,answer:it.en,note:it.def,items:[it.id],unit:u.u,auto:1});out.push({id:it.id+"-def",level:1,ui:"flip",prompt:it.def,answer:it.en,note:it.ua,items:[it.id],unit:u.u,auto:1})});return out}
+function cleanHints(c){const p=String(c.prompt||"").toLowerCase();const a=String((c.accept||[])[0]||"");let hs=(c.hints||[]).filter(x=>{const t=String(x).replace(/^🇺🇦\s*/,"").toLowerCase().trim();return t&&!p.includes(t)});if(a&&c.ui==="type"){const w=a.split(" ");const pat=w.map(x=>x[0]+"_".repeat(Math.max(1,x.length-1))).join(" ");const first=w.length>1?w[0]+" "+w.slice(1).map(x=>x[0]+"_".repeat(Math.max(1,x.length-1))).join(" "):a.slice(0,Math.ceil(a.length/2))+"…";const lad=["Кількість слів і перші літери: "+pat,"Перше слово: "+first];hs=hs.filter(x=>!/_{2,}|…/.test(x));hs=[...hs,...lad].slice(0,3)}return hs}
 function hintsFor(it,a){const fl=String(a).split(" ").map(w=>w[0]+"…").join(" ");return[it?("🇺🇦 "+it.ua):"",`Починається так: ${fl}`].filter(Boolean)}
 function adapt(u){const q=u.q||{},t=[];const it=id=>ITEM[id]||{};
  (q.understand||[]).forEach((x,k)=>t.push({id:`${u.u}-un${k}`,level:2,ui:"single",prompt:x.q,items:[x.i],options:x.o.map((o,j)=>({t:o,ok:j===x.a,why:j===x.a?x.why:""}))}));
@@ -259,7 +260,7 @@ R.type=(c,el,fin)=>{let h=0;el.innerHTML=`<div class="prompt">${rich(c.prompt)}<
  const check=()=>{const v=inp.value;if(!v.trim())return;const ok=(c.accept||[]).some(a=>norm(a)===norm(v));inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--no)";
   fin(ok,h>0,ok?`<div class="fb ok">✓ Правильно${h?" (з підказкою)":""} ${spk(c.accept[0])}${c.why?`<div class="sm" style="margin-top:4px">${rich(c.why)}</div>`:""}</div>`:wrongFb(c.accept[0],c.why,v))};
  inp.onkeydown=e=>{if(e.key==="Enter")check()};
- const hints=c.hints||[];bar([[`💡 Підказка${hints.length?` (${hints.length})`:""}`,function(){if(h<hints.length){$("#hs").innerHTML+=`<div>💡 ${rich(hints[h])}</div>`;h++}if(h>=hints.length)this.disabled=true},"l",!hints.length],["Перевірити",check]])};
+ const hints=cleanHints(c);bar([[`💡 Підказка${hints.length?` (${hints.length})`:""}`,function(){if(h<hints.length){$("#hs").innerHTML+=`<div>💡 ${rich(hints[h])}</div>`;h++}if(h>=hints.length)this.disabled=true},"l",!hints.length],["Перевірити",check]])};
 R.single=(c,el,fin)=>{const o=shuf(c.options);el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div>${o.map((x,k)=>`<button class="opt" data-k="${k}">${rich(x.t)}</button>`).join("")}`;bar(null);
  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const x=o[+b.dataset.k];const good=o.find(z=>z.ok);
   el.querySelectorAll(".opt").forEach((bb,k)=>{if(o[k].ok)bb.classList.add("ok")});if(!x.ok){b.classList.add("no");if(x.why)b.insertAdjacentHTML("beforeend",`<span class="why">${rich(x.why)}</span>`)}
