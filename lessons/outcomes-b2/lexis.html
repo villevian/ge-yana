@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lexis, chunk by chunk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400&family=Bricolage+Grotesque:opsz,wght@12..96,400..500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EEF1F6;--card:#fff;--ink:#1B2440;--ink2:#59617A;--line:#CBD2E0;--hl:#FFE45C;--cob:#2F4BFF;--sel:#E3E8FF;--ok:#1E7A4E;--okbg:#DDF3E8;--no:#B42B47;--nobg:#FBE3E8}
+body{margin:0;background:var(--paper);padding:0 16px}
+#lx{color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:clamp(16px,.45vw + 13.5px,19px);line-height:1.6;max-width:780px;margin:0 auto;padding:2rem 0 3rem}
+#lx *{box-sizing:border-box}
+#lx .disp{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;letter-spacing:-.01em}
+#lx h2.disp{font-size:clamp(22px,1vw + 16px,30px);margin:.25rem 0 0}
+#lx button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer}
+#lx button:active{transform:translateY(2px);border-bottom-width:1px}
+#lx button:focus-visible,#lx input:focus-visible,#lx textarea:focus-visible{outline:3px solid var(--cob);outline-offset:2px}
+#lx button:disabled{cursor:default;opacity:1}
+#lx .pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#lx .ghost{border:none;background:transparent;min-height:40px;padding:0 10px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+#lx .ghost:active{transform:none}
+#lx .sub{color:var(--ink2);margin:0}
+#lx .hero{display:flex;flex-wrap:wrap;gap:12px;margin:.25rem 0 1.25rem}
+#lx .mag{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;font-size:clamp(36px,4vw + 18px,64px);line-height:1;padding:.14em .32em .2em;background:var(--card);border:1px solid var(--line);border-bottom-width:5px;border-radius:14px;transform:rotate(var(--rf));animation:snap .75s cubic-bezier(.2,.9,.25,1.25) both}
+@keyframes snap{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}to{opacity:1;transform:rotate(var(--rf))}}
+@media (prefers-reduced-motion:reduce){#lx .mag{animation:none}}
+#lx .dd{margin:1.5rem 0 .5rem}
+#lx .ddbtn{width:100%;display:flex;align-items:center;gap:14px;text-align:left;min-height:62px}
+#lx .ddbtn .k{color:var(--ink2);font-size:.85em}
+#lx .ddbtn .v{flex:1;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;font-size:1.1em}
+#lx .car{transition:transform .2s}
+#lx .ddbtn[aria-expanded=true] .car{transform:rotate(180deg)}
+#lx .ddp{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:8px;padding:6px}
+#lx .ddtop{display:flex;justify-content:space-between;padding:2px 4px 6px;border-bottom:1px solid var(--line)}
+#lx .ddi{display:grid;grid-template-columns:22px 2em 1fr auto auto;gap:10px;align-items:center;padding:10px 8px;border-radius:10px;cursor:pointer}
+#lx .ddi:hover{background:var(--paper)}
+#lx .ddi input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+#lx .num{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;color:var(--ink2)}
+#lx .wc{color:var(--ink2);font-size:.85em}
+#lx .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#lx .row>button{flex:1 1 170px}
+#lx .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#lx .where{color:var(--ink2);flex:1}
+#lx .n{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500}
+#lx .stairs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;margin:.5rem 0 1.25rem}
+#lx .step{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:8px 10px;line-height:1.2;border-radius:10px 10px 4px 4px;font-size:.88em}
+#lx .step small{color:var(--ink2);font-size:.8em}
+#lx .step.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#lx .step.on small{color:var(--card)}
+@media (max-width:600px){#lx .stairs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#lx .rs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+#lx .rs button{min-height:38px;padding:0 14px;border-bottom-width:2px}
+#lx .rs button[aria-pressed=true]{background:var(--sel);border-color:var(--cob)}
+#lx .list{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:1rem;overflow:hidden}
+#lx .li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+#lx .li:first-child{border-top:none}
+#lx .li .tx{flex:1;min-width:0}
+#lx .li.mix{background:var(--paper)}
+#lx .an{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;font-size:1.05em}
+#lx .ad{margin:0;color:var(--ink2);font-size:.88em}
+#lx .seg{display:flex;gap:4px;margin-bottom:18px}
+#lx .seg i{flex:1;height:8px;border-radius:3px;background:var(--line)}
+#lx .seg i.dn{background:var(--ink)}
+#lx .seg i.cu{background:var(--cob)}
+#lx .task{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,32px)}
+#lx .lbl{margin:0 0 6px;color:var(--ink2);font-size:.85em}
+#lx .prompt{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:400;font-size:clamp(21px,1vw + 15px,30px);line-height:1.35;margin:0 0 18px}
+#lx .pill{background:var(--hl);color:#1B2440;padding:0 .3em;border-radius:.25em .6em .35em .7em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#lx .pill.big{padding:.04em .35em}
+#lx .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 10px;margin:2px 4px 2px 0;font-size:.88em}
+#lx .slot{display:inline-block;min-width:4.5em;border-bottom:3px dashed var(--cob);height:1em}
+#lx input[type=text],#lx textarea{width:100%;font:inherit;font-size:1.05em;padding:12px 14px;border:1px solid var(--line);border-bottom-width:3px;border-radius:12px;background:var(--paper);color:var(--ink)}
+#lx .opts{display:grid;gap:8px}
+#lx .opt{text-align:left;height:auto;padding:10px 14px}
+#lx .tok{min-height:40px;padding:0 8px;margin:2px;border:1px solid transparent;border-bottom-width:2px;background:var(--paper)}
+#lx .cell{width:46px;padding:0}
+#lx .cell[aria-pressed=true]::after{content:"\2713"}
+#lx .opt[aria-pressed=true],#lx .tile[aria-pressed=true],#lx .tile.on,#lx .cell[aria-pressed=true],#lx .tok[aria-pressed=true]{background:var(--sel);border-color:var(--cob)}
+#lx .ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+#lx .no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+#lx .miss{border-style:dashed;border-color:var(--ok);color:var(--ok)}
+#lx .fb{margin-top:14px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
+#lx .hints{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#lx .hint{background:var(--paper);border:1px dashed var(--line);border-radius:999px;padding:2px 12px;font-size:.9em}
+#lx .tiles,#lx .line{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#lx .line{min-height:60px;border-bottom:2px dashed var(--line);padding-bottom:8px;align-items:center}
+#lx .pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lx .pairs>div{display:grid;gap:8px;align-content:start}
+#lx .gw{overflow-x:auto}
+#lx .cg{border-collapse:collapse;font-size:.9em}
+#lx .cg th,#lx .cg td{padding:6px;text-align:center;font-weight:400}
+#lx .cg tbody th{text-align:right;white-space:nowrap}
+#lx .bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+#lx .bx{border:2px dashed var(--line);border-radius:14px;padding:10px;min-height:110px}
+#lx .bh{width:100%;margin-bottom:8px}
+#lx .di{border-top:1px solid var(--line);padding:14px 0}
+#lx .d{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-left:3px}
+#lx .d.f{background:var(--ok)}
+#lx .spk{min-height:32px;padding:0 10px;font-size:.78em;vertical-align:middle;border-bottom-width:2px}
+#lx .ckl{display:flex;gap:8px;align-items:center;margin:6px 0}
+#lx .empty{color:var(--ink2);padding:20px 0}
+#lx .fam{font-size:.88em;color:var(--ink2);margin:4px 0 0}
+#lx .score{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;font-size:clamp(48px,5vw + 24px,84px);line-height:1;margin:.25rem 0 .75rem}
+@media (max-width:520px){#lx .li{flex-wrap:wrap}#lx .li button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main id="lx"></main>
+<footer style="max-width:780px;margin:0 auto;padding:0 0 2rem;font:12px/1.5 system-ui,sans-serif;color:#59617A">Vocabulary: Outcomes 3e Upper-Intermediate. Valentyna Hordiienko · Middle Learning Architect</footer>
+
+<!-- ================= ДАНІ =================
+Кожен юніт: {u, title, parts, items:[...], tasks:[...]}
+items: I(n)(id, частина, k, en, pos, ua, def, [колокації], [словотвір "word (n|v|adj|adv|opposite|past)"])
+tasks: необов'язкові ручні завдання; без них юніт отримує всі автоматичні вправи з items.
+Щоб додати юніт: допиши об'єкт у масив window.VOCAB.units. -->
+<script>
+const I=n=>(id,p,k,en,pos,ua,def,col,fam)=>({id:"u"+n+"-"+id,p,k,en,pos,ua,def,col:col||[],fam:fam||[]});
+const I1=I(1);
+window.VOCAB={units:[
+{u:1,title:"Entertainment",parts:{A:"pp. 8–9",B:"pp. 10–11",C:"pp. 12–13"},
+items:[
+I1("addicted","A","w","addicted (to)","adj","залежний (від)","unable to stop doing or using something",["be addicted to","addicted to coffee","addicted to reality TV"],["addiction (n)","addict (n)"]),
+I1("astonishing","A","w","astonishing","adj","приголомшливий","extremely surprising",["an astonishing achievement","it's astonishing how"],["astonish (v)","astonishingly (adv)"]),
+I1("background","A","w","background","n","фон, задній план","the part behind the main thing; sounds you hear but don't listen to",["in the background","background music","background noise"]),
+I1("bigbudget","A","w","big-budget","adj","високобюджетний","that cost a lot of money to make",["a big-budget film","a big-budget production"],["low-budget (opposite)"]),
+I1("catchy","A","w","catchy","adj","що чіпляє, легко запам'ятовується","easy to remember (about a tune or slogan)",["a catchy tune","a catchy chorus","a catchy slogan"]),
+I1("commercial","A","w","commercial","adj","комерційний","connected with making money",["a commercial success","a commercial TV channel","for commercial use"],["commercially (adv)","commerce (n)"]),
+I1("control","A","w","control","v","контролювати, обмежувати","limit the amount or level of something",["control your spending","keep control of","be under control"],["control (n)"]),
+I1("demand","A","ph","on demand","phr","на замовлення, будь-коли","available whenever you ask for it",["watch films on demand","available on demand"],["demand (v)"]),
+I1("disturbing","A","w","disturbing","adj","тривожний, що бентежить","making you feel worried or upset",["deeply disturbing","find something disturbing","a disturbing trend"],["disturb (v)","disturbed (adj)"]),
+I1("dreadful","A","w","dreadful","adj","жахливий","very bad or unpleasant",["dreadful weather","absolutely dreadful news"],["dread (v)"]),
+I1("glued","A","w","glued (to)","adj","прикутий (до)","unable to stop watching or move away",["be glued to the screen","glued to the TV","sit glued to your seat"],["glue (n)"]),
+I1("gripping","A","w","gripping","adj","захопливий","extremely exciting",["a gripping story","a gripping drama","absolutely gripping"],["grip (v)","gripped (adj)"]),
+I1("hilarious","A","w","hilarious","adj","шалено смішний","extremely funny",["absolutely hilarious","a hilarious joke"],["hilariously (adv)","hilarity (n)"]),
+I1("inspiring","A","w","inspiring","adj","що надихає","making you feel enthusiastic and full of ideas",["an inspiring teacher","an inspiring speech","an inspiring message"],["inspire (v)","inspired (adj)"]),
+I1("ott","A","w","over-the-top","adj","перебільшений, «занадто»","so extreme that it seems silly",["over-the-top acting","a bit over-the-top"]),
+I1("remake","A","w","remake","n","рімейк","a new version of an old film",["a remake of","a television remake"],["remake (v)"]),
+I1("stuff","A","w","stuff","n","речі, штуки","things, in a general informal way",["that kind of stuff","stuff like that"]),
+I1("tears","A","w","tears","n","сльози","drops of liquid from your eyes when you cry",["burst into tears","be in tears","be close to tears","the ending had me in tears"],["tearful (adj)","tearfully (adv)"]),
+I1("uplifting","A","w","uplifting","adj","що піднімає настрій","making you feel happy and hopeful",["an uplifting story","uplifting music","an uplifting experience"],["uplifted (adj)"]),
+I1("weird","A","w","weird","adj","дивний, химерний","strange and unusual",["a weird feeling"],["weirdly (adv)"]),
+I1("adaptation","B","w","adaptation","n","екранізація, адаптація","a film or play based on another work",["an adaptation of","a television adaptation","a film adaptation"],["adapt (v)"]),
+I1("alltime","B","w","all-time","adj","за всі часи, рекордний","the best or most of its kind ever",["my all-time favourite","an all-time high","an all-time low","an all-time record"]),
+I1("basement","B","w","basement","n","підвал, цокольний поверх","the part of a building below ground level",["a basement flat","in the basement"],["base (n)"]),
+I1("boxoffice","B","c","box office","n","касові збори","how much money a film earns in cinemas",["a box office hit","box office success"]),
+I1("cast","B","w","cast","n","акторський склад","the actors in a film or play",["an amazing cast","be cast as","the cast of"],["cast (v)"]),
+I1("classic","B","w","classic","adj","класичний","of very high quality, a standard for others",["a classic novel","classic literature","an all-time classic"],["classic (n)"]),
+I1("commonground","B","c","common ground","n","спільна мова, точки дотику","things that people agree on",["find common ground","share common ground"]),
+I1("desire","B","w","desire","n","сильне бажання","a strong wish",["a desire to do something","a desire for fame","a strong desire"]),
+I1("division","B","w","division","n","поділ, розкол","separation into parts or groups",["social divisions","division of labour","growing divisions"]),
+I1("driven","B","w","driven","adj","цілеспрямований","working very hard to reach a goal",["a driven professional","driven by"],["drive (v)"]),
+I1("dubbing","B","w","dubbing","n","дубляж","replacing original voices with another language",["prefer subtitles to dubbing"],["dub (v)"]),
+I1("elsewhere","B","w","elsewhere","adv","деінде","in or to another place",["here and elsewhere","go elsewhere"]),
+I1("evermore","B","w","evermore","adv","дедалі (більше); навіки","increasingly, or for all future time",["evermore sophisticated"]),
+I1("flaw","B","w","flaw","n","вада, недолік","a mistake or weakness",["a serious flaw","flaws in the plot","deeply flawed"],["flawed (adj)"]),
+I1("graphicnovel","B","c","graphic novel","n","графічний роман","a novel told in drawings",["read graphic novels"]),
+I1("plot","B","w","plot","n","сюжет","the events of a story",["a complicated plot","a simple plot","a plot twist","the plot unfolds"]),
+I1("prestigious","B","w","prestigious","adj","престижний","widely admired and respected",["a prestigious award","a prestigious university"],["prestige (n)"]),
+I1("psychological","B","w","psychological","adj","психологічний","connected with the mind",["a psychological thriller","psychological well-being"],["psychology (n)","psychologically (adv)"]),
+I1("reliant","B","w","reliant (on)","adj","залежний (від)","depending on something",["be reliant on","heavily reliant on"],["rely (v)","reliable (adj)"]),
+I1("revolve","B","pv","revolve around","v","будуватися довкола","have something as its main focus",["the plot revolves around","his life revolves around"]),
+I1("satire","B","w","satire","n","сатира","humour used to criticise people or ideas",["a political satire","a sharp satire on"],["satirical (adj)"]),
+I1("sequel","B","w","sequel","n","продовження, сиквел","a film or book that continues an earlier story",["a sequel to","plan a sequel"]),
+I1("sharp","B","w","sharp","adj","різкий (про критику)","severe and meant to hurt",["sharp criticism","a sharp satire","sharply critical"],["sharply (adv)"]),
+I1("shoot","B","w","shoot","v","знімати (фільм)","make a film with a camera",["shoot a film","the film was shot in"],["shot (past)"]),
+I1("smashhit","B","c","smash hit","n","шалений хіт","a very successful song, film or play",["a smash hit album","a box-office smash hit"]),
+I1("streaming","B","w","streaming","n","стримінг","watching or listening directly from the internet",["streaming services","live streaming"],["stream (v)"]),
+I1("tackle","B","w","tackle","v","братися за, розв'язувати","make a serious effort to deal with a problem",["tackle a problem","tackle a challenge","tackle an issue"]),
+I1("tension","B","w","tension","n","напруга","a feeling of fear, excitement or distrust",["the tension builds","mounting tension","tension between","tensions are high"],["tense (adj)"]),
+I1("terrorist","B","w","terrorist","n","терорист","someone who uses violence for political aims",["a convicted terrorist"],["terrorism (n)"]),
+I1("tip","B","ph","the tip of the iceberg","phr","верхівка айсберга","a small visible part of a much bigger problem",["just the tip of the iceberg"]),
+I1("touch","B","pv","touch on","v","торкнутися (теми)","mention a subject briefly",["touch on a subject","the film touches on"]),
+I1("twist","B","w","twist","n","поворот","an unexpected change",["a plot twist","twists and turns"]),
+I1("wealth","B","w","wealth","n","багатство, статки","a large amount of money or valuable things",["a wealth gap"],["wealthy (adj)"]),
+I1("abstract","C","w","abstract","adj","абстрактний","showing shapes and colours, not real things",["abstract art","abstract paintings","purely abstract"]),
+I1("ambiguous","C","w","ambiguous","adj","неоднозначний","having more than one possible meaning",["deliberately ambiguous","an ambiguous phrase"],["ambiguity (n)","ambiguously (adv)","unambiguous (opposite)"]),
+I1("atmospheric","C","w","atmospheric","adj","атмосферний","creating a special mood",["atmospheric music","an atmospheric painting"]),
+I1("beneath","C","w","beneath","prep","під","under; hidden behind",["beneath the surface","beneath her smile"]),
+I1("bold","C","w","bold","adj","яскравий; жирний (шрифт)","very bright and noticeable",["bold colours","in bold"]),
+I1("companion","C","w","companion","n","супутник; парна річ","a person or thing that goes with another",["a companion piece","a good travel companion"]),
+I1("compose","C","w","compose","v","складати (музику, текст)","write music or a text",["compose music"],["composer (n)","composition (n)"]),
+I1("conventional","C","w","conventional","adj","традиційний, звичайний","done in the usual way",["a conventional approach","a conventional portrait","highly conventional"],["conventionally (adv)","unconventional (opposite)","convention (n)"]),
+I1("depict","C","w","depict","v","зображувати","show in a picture or story",["be depicted as","depict someone as"],["depiction (n)"]),
+I1("digest","C","w","digest","v","осмислити, «переварити»","think about information until you understand it",["hard to digest","digest the news"]),
+I1("disrupt","C","w","disrupt","v","зірвати, порушити","stop something happening normally",["disrupt a meeting","be disrupted by"],["disruptive (adj)","disruption (n)"]),
+I1("domestic","C","w","domestic","adj","домашній, побутовий","connected with home and family",["a domestic scene","domestic life"]),
+I1("dramatic","C","w","dramatic","adj","драматичний, вражаючий","exciting and impressive",["dramatic scenery","a dramatic painting"],["dramatically (adv)"]),
+I1("foreground","C","w","foreground","n","передній план","the part of a picture nearest to you",["in the foreground"]),
+I1("heated","C","w","heated","adj","запальний, гарячий","angry and emotional",["a heated argument","a heated debate","in the heat of the moment"],["heat (n)"]),
+I1("impression","C","w","impression","n","враження","a feeling or opinion about something",["get the impression that","give the wrong impression","a first impression","make an impression on"]),
+I1("interpretation","C","w","interpretation","n","тлумачення","a particular way of understanding something",["open to interpretation","your interpretation of"],["interpret (v)"]),
+I1("landscape","C","w","landscape","n","пейзаж, краєвид","a view or picture of the countryside",["a beautiful landscape","paint landscapes"]),
+I1("maid","C","w","maid","n","покоївка","a woman who cleans rooms as her job",["work as a maid"]),
+I1("presumably","C","w","presumably","adv","мабуть, імовірно","probably, though you're not sure",["presumably because"],["presume (v)"]),
+I1("subtle","C","w","subtle","adj","тонкий, ледь помітний","not strong, but pleasant or clever",["a subtle shade","a subtle flavour","subtly different"],["subtly (adv)"]),
+I1("underlying","C","w","underlying","adj","глибинний, прихований","real but not obvious",["the underlying message","underlying causes"]),
+I1("visual","C","w","visual","adj","візуальний","connected with seeing",["visual clues","visual effects"],["visualize (v)"])
+],
+tasks:[
+{id:"u1-t01",level:1,ui:"flip",items:["u1-glued"],prompt:"Друг третю годину не може відірватися від серіалу. Як це сказати?",answer:"He's glued to the screen."},
+{id:"u1-t02",level:1,ui:"flip",items:["u1-tears"],prompt:"Фінал фільму був такий сумний, що ти раптом заплакала. Скажи про себе.",answer:"I burst into tears at the end."},
+{id:"u1-t03",level:1,ui:"type",items:["u1-tears"],prompt:"b____ i___ t____ (розплакатися)",accept:["burst into tears"],hints:["розплакатися","burst i___ t____"]},
+{id:"u1-t04",level:1,ui:"type",items:["u1-plot","u1-twist"],prompt:"a p___ t____ (несподіваний поворот сюжету)",accept:["a plot twist","plot twist"],hints:["несподіваний поворот","a plot t____"]},
+{id:"u1-t05",level:1,ui:"type",items:["u1-underlying"],prompt:"the real meaning that isn't obvious: the u_________ m______",accept:["the underlying message","underlying message"],hints:["глибинний посил","the underl____ m______"]},
+{id:"u1-t06",level:1,ui:"build",items:["u1-tip"],prompt:"Збери чанк «лише верхівка айсберга»",tiles:["the","tip","just","of","iceberg","the","top"],answer:"just the tip of the iceberg"},
+{id:"u1-t07",level:1,ui:"build",items:["u1-revolve","u1-plot"],prompt:"Збери речення: «Сюжет будується довкола родинної таємниці»",tiles:["revolves","around","the","plot","a","family","secret","on"],answer:"the plot revolves around a family secret"},
+{id:"u1-t08",level:1,ui:"pairs",items:["u1-bigbudget","u1-commonground","u1-tackle","u1-touch","u1-tears","u1-reliant"],prompt:"З'єднай половинки чанків",pairs:[["a big-budget","film"],["find","common ground"],["tackle","a problem"],["touch","on a subject"],["burst","into tears"],["be heavily","reliant on"]]},
+{id:"u1-t09",level:2,ui:"single",items:["u1-impression"],prompt:"___ the impression that they didn't want us there.",options:[{t:"got",ok:true},{t:"took",ok:false,why:"Так не кажуть: take the impression. Калька з «скласти враження»."},{t:"made",ok:false,why:"make an impression = справити враження на когось, інше значення."},{t:"received",ok:false,why:"Так не кажуть: receive the impression that…"}]},
+{id:"u1-t10",level:2,ui:"multi",items:["u1-heated"],prompt:"Які слова йдуть з [argument]? Познач усі.",options:[{t:"heated",ok:true},{t:"bitter",ok:true},{t:"fierce",ok:true},{t:"hot",ok:false,why:"Так не кажуть: a hot argument. «Гаряча суперечка» = a heated argument."},{t:"warm",ok:false,why:"Так не кажуть: a warm argument."}]},
+{id:"u1-t11",level:2,ui:"multi",items:["u1-tackle"],prompt:"Що можна [tackle]? Познач усі.",options:[{t:"a problem",ok:true},{t:"an issue",ok:true},{t:"a challenge",ok:true},{t:"a decision",ok:false,why:"Рішення приймають: make a decision."},{t:"a film",ok:false,why:"tackle = взятися за проблему, не про фільми."}]},
+{id:"u1-t12",level:2,ui:"single",items:["u1-tip"],prompt:"«The fires are just [the tip of the iceberg].» Що мається на увазі?",options:[{t:"Проблема значно більша, ніж видно",ok:true},{t:"Проблему майже розв'язано",ok:false},{t:"Пожежі були десь на півночі",ok:false},{t:"Пожеж ніхто не помітив",ok:false}]},
+{id:"u1-t13",level:2,ui:"single",items:["u1-touch","u1-revolve"],prompt:"The film [touches on] loneliness. Тобто фільм…",options:[{t:"коротко згадує самотність",ok:true},{t:"повністю присвячений самотності",ok:false,why:"Це revolve around: сюжет будується довкола теми."},{t:"ігнорує тему самотності",ok:false},{t:"пропонує рішення самотності",ok:false}]},
+{id:"u1-t14",level:2,ui:"single",items:["u1-cast"],prompt:"Як найчастіше вживають [be cast as]?",options:[{t:"She was cast as the villain.",ok:true},{t:"She cast as the villain.",ok:false,why:"Про акторів зазвичай пасив: be cast as."},{t:"She is casting as the villain.",ok:false,why:"Актора обирають на роль: was cast as."},{t:"She was casted as the villain.",ok:false,why:"cast — неправильне дієслово: cast, cast, cast."}]},
+{id:"u1-t15",level:2,ui:"sort",items:["u1-gripping","u1-uplifting","u1-hilarious","u1-inspiring","u1-disturbing","u1-ott","u1-dreadful","u1-flaw"],prompt:"Позитивне чи негативне враження?",buckets:["позитивне","негативне"],cards:[{t:"gripping",b:0},{t:"uplifting",b:0},{t:"hilarious",b:0},{t:"inspiring",b:0},{t:"disturbing",b:1},{t:"over-the-top",b:1},{t:"dreadful",b:1},{t:"flawed",b:1}]},
+{id:"u1-t16",level:2,ui:"multi",items:["u1-tip","u1-tears","u1-foreground","u1-glued","u1-commonground"],prompt:"Де англійський чанк збігається з українським майже дослівно? Познач усі.",options:[{t:"the tip of the iceberg / верхівка айсберга",ok:true},{t:"in the foreground / на передньому плані",ok:true},{t:"burst into tears / розплакатися",ok:false,why:"Дослівно «вибухнути в сльози», в українській одне дієслово."},{t:"be glued to the screen / прикипіти до екрана",ok:false,why:"Різні образи: glued (приклеєний) і прикипіти."},{t:"find common ground / знайти спільну мову",ok:false,why:"Різні образи: ground (ґрунт) і мова."}]},
+{id:"u1-t17",level:3,ui:"type",items:["u1-tears"],prompt:"When she heard the news, she ___. (розплакалася)",accept:["burst into tears"],hints:["розплакалася","b____ i___ t____"]},
+{id:"u1-t18",level:3,ui:"type",items:["u1-reliant"],prompt:"The whole industry is now ___ streaming platforms. (сильно залежить від)",accept:["heavily reliant on"],hints:["сильно залежить від","h______ r______ o_"]},
+{id:"u1-t19",level:3,ui:"type",items:["u1-tension"],prompt:"The ___ slowly until the final scene. (напруга наростає)",accept:["tension builds"],hints:["напруга наростає","t______ b_____"]},
+{id:"u1-t20",level:3,ui:"type",items:["u1-glued"],prompt:"I couldn't stop watching the match. GLUED: I ___ the screen during the match.",accept:["was glued to"],hints:["не міг відірватися від","was g____ t_"]},
+{id:"u1-t21",level:3,ui:"type",items:["u1-inspiring"],prompt:"Her speech was really ___, we all left full of energy. (INSPIRE)",accept:["inspiring"],hints:["що надихає","insp_____"]},
+{id:"u1-t22",level:3,ui:"type",items:["u1-impression"],prompt:"I ___ that he was lying. (у мене склалося враження, минулий час)",accept:["got the impression"],hints:["склалося враження","g__ the i_________"]},
+{id:"u1-t23",level:3,ui:"type",items:["u1-revolve","u1-plot"],prompt:"Переклади: «Сюжет будується довкола родинної таємниці.»",accept:["the plot revolves around a family secret"],hints:["revolve around","The plot r_______ a_____ …"]},
+{id:"u1-t24",level:3,ui:"open",items:["u1-impression"],prompt:"Заверши трьома різними способами: [I got the impression that…]",use:["I got the impression that"],checklist:["Три різні закінчення","Після that повне речення","Час узгоджений: got, was / were / had"],model:"I got the impression that she was upset. / I got the impression that nobody had read the book. / I got the impression that the director wanted a sequel."},
+{id:"u1-t25",level:4,ui:"single",items:["u1-heated"],prompt:"Що НЕ сполучається з [heated]?",options:[{t:"weather",ok:true,why:"Так не кажуть: heated weather. heated — про емоційні суперечки."},{t:"argument",ok:false},{t:"debate",ok:false},{t:"discussion",ok:false}]},
+{id:"u1-t26",level:4,ui:"mark",mode:"errors",items:["u1-impression","u1-revolve","u1-interpretation"],prompt:"Знайди помилки в колокаціях. Скільки їх, не скажемо.",text:"The film made a big impression to me. The plot revolves on a family, and the ending is open for interpretation.",targets:[{wrong:"to me",fix:"on me",why:"make an impression on someone (калька з «на мене»)."},{wrong:"revolves on",fix:"revolves around",why:"revolve around"},{wrong:"open for interpretation",fix:"open to interpretation",why:"open to interpretation"}]},
+{id:"u1-t27",level:4,ui:"grid",items:["u1-commonground","u1-tackle","u1-tears","u1-touch"],prompt:"Познач усі можливі поєднання",rows:["find","tackle","burst into","touch on"],cols:["common ground","tears","laughter","a sensitive subject","the housing crisis"],ok:["find|common ground","tackle|a sensitive subject","tackle|the housing crisis","burst into|tears","burst into|laughter","touch on|a sensitive subject","touch on|the housing crisis"]},
+{id:"u1-t28",level:4,ui:"single",items:["u1-impression"],prompt:"___ the impression ___ they didn't want us there.",options:[{t:"got … that",ok:true},{t:"took … of",ok:false,why:"Так не кажуть: take the impression."},{t:"made … that",ok:false,why:"make an impression = справити враження."},{t:"had … about",ok:false,why:"Після impression для думки йде that + речення."}]},
+{id:"u1-t29",level:4,ui:"single",items:["u1-reliant"],prompt:"The project is heavily ___ on box office success.",options:[{t:"reliant",ok:true},{t:"reliable",ok:false,why:"reliable = надійний. Залежний від = reliant on."},{t:"relied",ok:false},{t:"reliance",ok:false}]},
+{id:"u1-t30",level:4,ui:"sort",items:["u1-gripping","u1-bigbudget","u1-tip","u1-heated","u1-tears"],prompt:"Чи можна замінити слово в чанку?",buckets:["можна замінити","фіксований"],cards:[{t:"a gripping story (novel / drama)",b:0},{t:"a big-budget film (movie / production)",b:0},{t:"a heated argument (debate / discussion)",b:0},{t:"burst into tears (laughter / song)",b:0},{t:"just the tip of the iceberg",b:1},{t:"in the heat of the moment",b:1}]},
+{id:"u1-t31",level:4,ui:"mark",mode:"chunks",items:["u1-revolve","u1-tension","u1-twist","u1-tears"],prompt:"Тапни всі чанки в тексті",text:"The film revolves around a young boy. The tension builds slowly, and there's a plot twist I didn't see coming. By the end, I was in tears.",targets:["revolves around","The tension builds","a plot twist","in tears"]},
+{id:"u1-t32",level:5,ui:"single",items:["u1-tears"],prompt:"Яке речення граматично правильне, але так не кажуть?",options:[{t:"I exploded into tears at the end.",ok:true,why:"Так не кажуть: explode into tears. Сталий чанк: burst into tears."},{t:"I burst into tears at the end.",ok:false},{t:"The ending had me in tears.",ok:false},{t:"I was close to tears.",ok:false}]},
+{id:"u1-t33",level:5,ui:"single",items:["u1-hilarious"],prompt:"Ти хочеш сказати, що фільм дуже смішний. Найприродніше:",options:[{t:"It was hilarious.",ok:true},{t:"It was very hilarious.",ok:false,why:"hilarious уже означає «дуже смішний». Можна absolutely hilarious, але не very."},{t:"It was extremely hilarious.",ok:false,why:"З hilarious кажуть absolutely, не extremely."},{t:"It was hilarious funny.",ok:false}]},
+{id:"u1-t34",level:5,ui:"single",items:["u1-impression"],prompt:"«Не хочу, щоб у тебе склалося хибне враження.» Кращий переклад:",options:[{t:"I don't want to give you the wrong impression.",ok:true},{t:"I don't want you to take a false impression.",ok:false,why:"Так не кажуть: take an impression."},{t:"I don't want to make you a wrong impression.",ok:false,why:"make an impression on, і не з wrong."},{t:"I don't want you to have a false opinion.",ok:false,why:"Граматично ок, але це про думку, а не враження."}]},
+{id:"u1-t35",level:5,ui:"build",items:["u1-hilarious"],prompt:"Розстав від найслабшого до найсильнішого",tiles:["hilarious","amusing","funny"],answer:"amusing funny hilarious"},
+{id:"u1-t36",level:5,ui:"single",items:["u1-ambiguous","u1-weird","u1-stuff"],prompt:"Що доречне в академічному есе про фільм?",options:[{t:"The ending is deliberately ambiguous.",ok:true},{t:"The ending is kind of weird.",ok:false,why:"weird і kind of — розмовні."},{t:"The ending is weird stuff.",ok:false,why:"stuff — розмовне."},{t:"The ending is super OTT.",ok:false,why:"OTT — сленгове скорочення."}]},
+{id:"u1-t37",level:5,ui:"open",items:["u1-gripping","u1-twist","u1-tears"],prompt:"Зроби відгук природнішим: «The film was very interesting. The story was very sad and I cried. The end was surprising.»",use:["gripping","a plot twist","had me in tears"],checklist:["Замінено всі три «слабкі» місця","Жодного very перед сильним прикметником","Чанки цілі, без змін у середині"],model:"The film was gripping. The ending had me in tears, and there's a plot twist I didn't see coming."},
+{id:"u1-t38",level:6,ui:"open",items:["u1-glued","u1-revolve","u1-tension","u1-twist","u1-tears"],prompt:"Переклади чанк за чанком: «Я весь вечір не міг відірватися від екрана. Сюжет будується довкола родинної таємниці, напруга поступово наростає, а наприкінці несподіваний поворот. Я ледь не розплакався.»",use:["be glued to the screen","revolve around","the tension builds","a plot twist","close to tears"],checklist:["Кожен шматок — цілий англійський чанк","Ніде не дослівний переклад"],model:"I was glued to the screen all evening. The plot revolves around a family secret, the tension builds slowly, and there's a plot twist at the end. I was close to tears."},
+{id:"u1-t39",level:6,ui:"open",items:["u1-gripping","u1-twist","u1-ott","u1-underlying","u1-alltime"],prompt:"Відгук на Letterboxd (60–80 слів) про фільм, який ти бачила. Використай 5 чанків.",use:["a gripping story","a plot twist","over-the-top","the underlying message","my all-time favourite"],checklist:["5 чанків, кожен у природному контексті","60–80 слів","Є і плюси, і мінуси"],model:"It's not my all-time favourite, but it's a gripping story. The acting is a bit over-the-top in places, and one plot twist is easy to predict. Still, the underlying message about family stayed with me for days. Worth watching once."},
+{id:"u1-t40",level:6,ui:"open",items:["u1-heated","u1-commonground"],prompt:"Міні-історія (4–5 речень) про суперечку друзів через фільм. Колокації з argument: heated, bitter, in the heat of the moment, find common ground.",use:["a heated argument","in the heat of the moment","find common ground"],checklist:["Усі чанки вжито","Є розв'язка"],model:"Last Friday Max and I had a heated argument about which film to watch. In the heat of the moment, I called his choice boring. He was hurt. In the end we found common ground and watched a comedy."}
+]}
+]};
+</script>
+
+<!-- ================= РУШІЙ (не змінювати) ================= -->
+<script>
+const DATA=window.VOCAB;
+const STAGES=["Remember","Understand","Apply","Analyse","Evaluate","Create"];
+const SDESC=["Recall words and whole chunks from memory.","Check meaning and which words go together.","Use the words and chunks in new sentences.","Compare, sort and find mistakes.","Judge what sounds natural.","Write your own text with the chunks."];
+const ACT={ua2en:{n:"Ukrainian to English",d:"Flashcards for every word in your units"},def2en:{n:"Definition to word",d:"Read the meaning, type the word"},partners:{n:"Word and its partners",d:"Recall the words that go with it, then flip"},vanish:{n:"Disappearing chunk",d:"Words vanish one by one, then you write it"},flip:{n:"Situation to chunk",d:"Say the chunk aloud, then flip the card"},type:{n:"Type the chunk",d:"Write the whole chunk; hints cost a point"},family:{n:"Word family",d:"Build the noun, verb, adjective or opposite"},build:{n:"Build it",d:"Tap the words in the right order"},pairs:{n:"Match halves",d:"Join the two parts of each chunk"},single:{n:"Choose one",d:"Pick the most natural option"},multi:{n:"Tick all that fit",d:"More than one answer can be right"},sort:{n:"Sort it",d:"Put each card in the right group"},grid:{n:"Collocation grid",d:"Tick every combination that works"},"mark-errors":{n:"Spot the mistakes",d:"Tap the wrong words; we won't say how many"},"mark-chunks":{n:"Find the chunks",d:"Tap every chunk in the text"},open:{n:"Write it",d:"Write, then check yourself against a model"}};
+const POS={n:"noun",v:"verb",adj:"adjective",adv:"adverb",prep:"preposition",phr:"phrase",opposite:"opposite",past:"past form"};
+const actKey=t=>t.act||(t.ui==="mark"?"mark-"+t.mode:t.ui);
+const app=document.getElementById("lx");
+const $=s=>document.querySelector(s);
+let S={screen:"home",units:[],stage:1,len:10};
+let store={};try{store=JSON.parse(localStorage.getItem("lx-mastery")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("lx-mastery",JSON.stringify(store))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function rich(s){return esc(s).replace(/\[([^\]]+)\]/g,'<span class="pill">$1</span>').replace(/_{3,}/g,'<span class="slot"></span>')}
+function norm(s){return String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/\bi'm\b/g,"i am").replace(/[.!?,;:]+$/,"").replace(/\s+/g," ").trim()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const dots=n=>'<span aria-label="Mastery '+n+' of 3">'+[0,1,2].map(k=>'<i class="d '+(k<n?"f":"")+'"></i>').join("")+'</span>';
+const spk=t=>'<button class="spk" data-say="'+esc(t)+'" aria-label="Listen">&#9654; Listen</button>';
+
+/* Озвучення: чекаємо на голоси, завжди англійський голос (en-GB) */
+const SS=window.speechSynthesis;let VOICES=[];
+function lv(){try{VOICES=SS?SS.getVoices():[]}catch(e){VOICES=[]}}
+if(SS){lv();if(SS.addEventListener)SS.addEventListener("voiceschanged",lv);else SS.onvoiceschanged=lv}
+function voice(){const en=VOICES.filter(v=>/^en[-_]/i.test(v.lang));const gb=en.filter(v=>/GB/i.test(v.lang));const pref=/Google UK|Sonia|Libby|Serena|Daniel|Kate|Natural/i;return gb.find(v=>pref.test(v.name))||gb[0]||en.find(v=>pref.test(v.name))||en[0]||null}
+function speak(text){if(!SS)return;const say=()=>{SS.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[\[\]*]/g,"").replace(/_{3,}/g," … "));const v=voice();if(v)u.voice=v;u.lang=v?v.lang:"en-GB";u.rate=.95;setTimeout(()=>SS.speak(u),60)};lv();if(VOICES.length)return say();let fired=false;const once=()=>{if(fired)return;fired=true;lv();say()};if(SS.addEventListener)SS.addEventListener("voiceschanged",once,{once:true});setTimeout(once,700)}
+
+function letters(s){return s.split(" ").map(w=>w[0]+w.slice(1).replace(/[a-z]/gi,"_")).join(" ")}
+function expandEn(en){if(/[\/…]/.test(en))return null;const base=en.replace(/\s*\([^)]*\)/g,"").trim();const full=en.replace(/[()]/g,"").trim();return [...new Set([base,full])]}
+
+/* Автоматичні вправи з items */
+function autoTasks(u){const out=[];u.items.forEach(it=>{
+out.push({id:it.id+"-ua",level:1,ui:"flip",act:"ua2en",items:[it.id],prompt:it.ua,answer:it.en,extra:it.col});
+const acc=expandEn(it.en);
+if(acc&&it.def)out.push({id:it.id+"-def",level:1,ui:"type",act:"def2en",items:[it.id],prompt:it.def+(it.pos?" ("+(POS[it.pos]||it.pos)+")":""),accept:acc,hints:[it.ua,letters(acc[0])]});
+const col=(it.col||[]).filter(c=>!/[\/…]/.test(c));
+if(col.length>=2)out.push({id:it.id+"-par",level:1,ui:"flip",act:"partners",items:[it.id],prompt:"Which words go with ["+it.en+"]? Say as many as you can.",answer:col.join(", ")});
+const vc=col.find(c=>c.split(" ").length>1)||(acc&&acc[0].split(" ").length>1?acc[0]:null);
+if(vc)out.push({id:it.id+"-van",level:1,ui:"vanish",act:"vanish",items:[it.id],chunk:vc,accept:[vc],hints:[it.ua]});
+(it.fam||[]).forEach((f,fi)=>{const m=f.match(/^(.+?)\s*\(([^)]+)\)$/);if(!m)return;const lab=m[2].split(/,\s*/).map(x=>POS[x]||x).join(" or ");
+out.push({id:it.id+"-fam"+fi,level:3,ui:"type",act:"family",items:[it.id],prompt:"["+it.en.replace(/\s*\([^)]*\)/,"")+"], "+lab+": ___",accept:[m[1]],hints:[letters(m[1])]})})});return out}
+
+const sel=()=>DATA.units.filter(x=>S.units.includes(x.u));
+const allItems=()=>sel().flatMap(u=>u.items);
+const allTasks=()=>sel().flatMap(u=>(u.tasks||[]).concat(autoTasks(u)));
+function unitM(u){const v=u.items.map(i=>store[i.id]||0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0}
+function ulabel(){const s=S.units.slice().sort((a,b)=>a-b);if(!s.length)return "Choose units";if(s.length===DATA.units.length&&s.length>1)return "All units ("+s.length+")";if(s.length===1){const u=DATA.units.find(x=>x.u===s[0]);return "Unit "+u.u+": "+u.title}return "Units "+s.join(", ")}
+
+/* Головна */
+const MAGS=[["Lexis","-40px","-24px","-12deg","-2deg"],["chunk","24px","-34px","9deg","1.5deg"],["by","-14px","28px","-8deg","-1deg"],["chunk","30px","18px","12deg","2deg"]];
+function home(){S.screen="home";
+app.innerHTML='<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Lexis, chunk by chunk</h1><div class="hero" aria-hidden="true">'+MAGS.map((m,i)=>'<span class="mag" style="--x:'+m[1]+';--y:'+m[2]+';--r:'+m[3]+';--rf:'+m[4]+';animation-delay:'+(i*90)+'ms">'+m[0]+'</span>').join("")+'</div><p class="sub">Words, collocations and phrases from Outcomes Upper-Intermediate. Pick your units and practise at your own pace.</p>'+
+'<div class="dd"><button class="ddbtn" id="ddb" aria-expanded="false" aria-controls="ddp"><span class="k">Units</span><span class="v" id="ddv"></span><span class="car" aria-hidden="true">&#9662;</span></button><div class="ddp" id="ddp" hidden><div class="ddtop"><button class="ghost" data-all="1">Select all</button><button class="ghost" data-none="1">Clear</button></div>'+
+DATA.units.map(u=>'<label class="ddi"><input type="checkbox" data-u="'+u.u+'"'+(S.units.includes(u.u)?" checked":"")+'><span class="num">'+u.u+'</span><span>'+esc(u.title)+'</span><span class="wc">'+u.items.length+' words</span>'+dots(unitM(u))+'</label>').join("")+
+'<div class="row" style="margin-top:6px"><button data-ddclose="1">Done</button></div></div></div><p class="sub" id="stat"></p><div id="fb" aria-live="polite"></div><div class="row"><button class="pri" data-go="unit">Start practising</button><button data-go="dict">Word list</button></div>';refreshHome()}
+function refreshHome(){$("#ddv").textContent=ulabel();const w=sel().reduce((a,u)=>a+u.items.length,0);$("#stat").textContent=S.units.length?w+" words and phrases in your selection":"No units chosen yet";$("#fb").innerHTML=""}
+function closeDD(){const p=$("#ddp");if(p&&!p.hidden){p.hidden=true;$("#ddb").setAttribute("aria-expanded","false")}}
+
+/* Стадії та вправи */
+function unitScreen(){if(!S.units.length){home();$("#fb").innerHTML='<div class="fb no">Choose at least one unit first.</div>';return}S.screen="unit";const tk=allTasks();
+const stairs=STAGES.map((n,i)=>{const c=tk.filter(t=>t.level===i+1).length;return '<button class="step '+(S.stage===i+1?"on":"")+'" data-stage="'+(i+1)+'" style="height:'+(66+i*14)+'px" aria-pressed="'+(S.stage===i+1)+'"><span>'+n+'</span><small>'+c+' tasks</small></button>'}).join("");
+const lvl=tk.filter(t=>t.level===S.stage);const g={};lvl.forEach(t=>{const k=actKey(t);(g[k]=g[k]||[]).push(t)});const n=x=>S.len?Math.min(x,S.len):x;
+const rows=Object.keys(ACT).filter(k=>g[k]).map(k=>'<div class="li"><div class="tx"><p class="an">'+ACT[k].n+'</p><p class="ad">'+ACT[k].d+'. '+g[k].length+' available.</p></div><button data-start="'+k+'">Start '+n(g[k].length)+'</button></div>').join("");
+app.innerHTML='<div class="top"><button class="ghost" data-go="home">Back to units</button><span class="where">'+esc(ulabel())+'</span></div><div class="stairs" role="group" aria-label="Stages">'+stairs+'</div><h2 class="disp">'+STAGES[S.stage-1]+'</h2><p class="sub">'+SDESC[S.stage-1]+'</p><div class="rs"><span class="sub">Cards per round</span>'+[10,20,0].map(v=>'<button data-len="'+v+'" aria-pressed="'+(S.len===v)+'">'+(v||"All")+'</button>').join("")+'</div>'+(lvl.length?'<div class="list">'+rows+'<div class="li mix"><div class="tx"><p class="an">Mix this stage</p><p class="ad">A bit of everything from '+STAGES[S.stage-1]+'.</p></div><button class="pri" data-start="mix">Start '+n(lvl.length)+'</button></div></div>':'<p class="empty">No tasks for this stage in the chosen units yet. Try Remember or Apply.</p>')}
+function start(k){const lvl=allTasks().filter(t=>t.level===S.stage);const pool=k==="mix"?lvl:lvl.filter(t=>actKey(t)===k);S.screen="session";S.act=k;const sh=shuffle(pool);S.q=S.len?sh.slice(0,S.len):sh;S.i=0;S.res=[];renderTask()}
+function progress(){const L=S.q.length;if(L>20)return '<div class="seg"><i class="dn" style="flex:'+S.i+'"></i><i class="cu" style="flex:1"></i><i style="flex:'+(L-S.i-1)+'"></i></div>';let h="";for(let i=0;i<L;i++)h+='<i class="'+(i<S.i?"dn":i===S.i?"cu":"")+'"></i>';return '<div class="seg">'+h+'</div>'}
+function renderTask(){const t=S.q[S.i];S.cur={t,h:0,done:false};const k=actKey(t);
+app.innerHTML='<div class="top"><button class="ghost" data-go="unit">Activities</button><span class="where">'+STAGES[t.level-1]+': '+ACT[k].n+'</span><span class="n">'+(S.i+1)+' of '+S.q.length+'</span></div>'+progress()+'<div class="task" id="task"></div><div id="fb" aria-live="polite"></div><div class="row" id="acts"></div>';R[t.ui](t)}
+function setActs(bs){$("#acts").innerHTML=bs.map(b=>'<button class="'+(b.pri?"pri":"")+'" id="'+b.id+'">'+b.label+'</button>').join("");bs.forEach(b=>{$("#"+b.id).onclick=b.fn})}
+function fb(h,ok){$("#fb").innerHTML='<div class="fb '+(ok===true?"ok":ok===false?"no":"")+'">'+h+'</div>'}
+function record(ok){const c=S.cur;S.res.push({t:c.t,ok});(c.t.items||[]).forEach(id=>{let m=store[id]||0;if(ok&&!c.h)m++;else if(!ok)m--;store[id]=Math.max(0,Math.min(3,m))});save()}
+function done(ok){if(S.cur.done)return;S.cur.done=true;record(ok);setActs([{id:"nx",label:S.i+1<S.q.length?"Next":"See results",pri:true,fn:next}]);$("#nx").focus()}
+function next(){S.i++;if(S.i>=S.q.length)summary();else renderTask()}
+function hint(t){const hs=t.hints||[];if(S.cur.h>=hs.length){fb("No more hints.");return}$("#hn").insertAdjacentHTML("beforeend",'<span class="hint">'+esc(hs[S.cur.h])+'</span>');S.cur.h++}
+function typeBox(host,acc,why){host.insertAdjacentHTML("beforeend",'<input id="in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer">');const inp=$("#in");inp.focus();
+const check=()=>{if(S.cur.done)return;const v=inp.value.trim();if(!v){fb("Type an answer first.");return}const ok=acc.some(a=>norm(a)===norm(v));inp.disabled=true;fb((ok?"Correct. ":"Answer: ")+'<span class="pill">'+esc(acc[0])+'</span> '+spk(acc[0])+(why&&!ok?"<br>"+esc(why):""),ok);done(ok)};
+inp.oninput=()=>{if(!S.cur.done)$("#fb").innerHTML=""};inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check()}};return check}
+
+/* Компоненти вправ */
+const R={};
+R.flip=t=>{$("#task").innerHTML='<p class="lbl">Say it aloud, then flip</p><p class="prompt">'+rich(t.prompt)+'</p><div id="ans"></div>';
+setActs([{id:"sh",label:"Show answer",pri:true,fn:()=>{$("#ans").innerHTML='<p class="prompt"><span class="pill big">'+esc(t.answer)+'</span> '+spk(t.answer)+'</p>'+(t.extra&&t.extra.length?'<p class="lbl">Goes with</p><div>'+t.extra.map(c=>'<span class="tag">'+esc(c)+'</span>').join("")+'</div>':"");setActs([{id:"kn",label:"I knew it",pri:true,fn:()=>done(true)},{id:"ny",label:"Not yet",fn:()=>done(false)}])}}])};
+R.type=t=>{$("#task").innerHTML='<p class="lbl">'+(t.act==="family"?"Word family":"Type your answer")+'</p><p class="prompt">'+rich(t.prompt)+'</p><div class="hints" id="hn"></div>';const ck=typeBox($("#task"),t.accept,t.why);setActs([{id:"hb",label:"Hint",fn:()=>hint(t)},{id:"ck",label:"Check",pri:true,fn:ck}])};
+R.vanish=t=>{const w=t.chunk.split(" ");const ord=shuffle(w.map((_,i)=>i));let r=0;
+$("#task").innerHTML='<p class="lbl">Read it aloud. Words will disappear</p><p class="prompt"><span class="pill big" id="ch"></span> '+spk(t.chunk)+'</p><p class="sub">'+esc(t.hints[0])+'</p><div id="vi" style="margin-top:12px"></div>';
+const view=()=>{const n=r===0?0:r===1?1:r===2?Math.ceil(w.length/2):w.length;const hide=ord.slice(0,n);$("#ch").innerHTML=w.map((x,i)=>hide.includes(i)?"_".repeat(x.length):esc(x)).join(" ")};view();
+const go=()=>{r++;view();if(r<3)return;const ck=typeBox($("#vi"),t.accept);setActs([{id:"ck",label:"Check",pri:true,fn:ck}])};
+setActs([{id:"nr",label:"Hide more words",pri:true,fn:go}])};
+R.single=t=>{const o=shuffle(t.options);$("#task").innerHTML='<p class="lbl">Choose one</p><p class="prompt">'+rich(t.prompt)+'</p><div class="opts">'+o.map((x,i)=>'<button class="opt" data-i="'+i+'">'+rich(x.t)+'</button>').join("")+'</div>';
+const bs=[...$("#task").querySelectorAll(".opt")];setActs([]);
+bs.forEach(b=>b.onclick=()=>{if(S.cur.done)return;const x=o[+b.dataset.i];bs.forEach((y,j)=>{y.disabled=true;if(o[j].ok)y.classList.add("ok")});if(!x.ok)b.classList.add("no");const right=o.find(y=>y.ok);fb(x.ok?"Correct."+(x.why?" "+esc(x.why):""):esc(x.why||"Not this one.")+(right&&right.why?"<br>"+esc(right.why):""),x.ok);done(x.ok)})};
+R.multi=t=>{const o=shuffle(t.options);const sl=new Set();$("#task").innerHTML='<p class="lbl">Tick all that fit</p><p class="prompt">'+rich(t.prompt)+'</p><div class="opts">'+o.map((x,i)=>'<button class="opt" data-i="'+i+'" aria-pressed="false">'+rich(x.t)+'</button>').join("")+'</div>';
+const bs=[...$("#task").querySelectorAll(".opt")];bs.forEach(b=>b.onclick=()=>{if(S.cur.done)return;const i=+b.dataset.i;sl.has(i)?sl.delete(i):sl.add(i);b.setAttribute("aria-pressed",sl.has(i))});
+setActs([{id:"ck",label:"Check",pri:true,fn:()=>{if(!sl.size){fb("Tick at least one option.");return}let ok=true;const notes=[];o.forEach((x,i)=>{const b=bs[i];b.disabled=true;b.removeAttribute("aria-pressed");if(x.ok&&sl.has(i))b.classList.add("ok");else if(!x.ok&&sl.has(i)){b.classList.add("no");ok=false;notes.push("<s>"+esc(x.t)+"</s>"+(x.why?": "+esc(x.why):""))}else if(x.ok){b.classList.add("miss");ok=false;notes.push("You missed: "+esc(x.t))}});fb(ok?"All correct.":notes.join("<br>"),ok);done(ok)}}])};
+R.grid=t=>{const okS=new Set(t.ok);$("#task").innerHTML='<p class="lbl">Tick every combination that works</p><p class="prompt">'+rich(t.prompt)+'</p><div class="gw"><table class="cg"><thead><tr><th></th>'+t.cols.map(c=>"<th>"+esc(c)+"</th>").join("")+'</tr></thead><tbody>'+t.rows.map(r=>"<tr><th>"+esc(r)+"</th>"+t.cols.map(c=>'<td><button class="cell" data-k="'+esc(r+"|"+c)+'" aria-pressed="false" aria-label="'+esc(r+" "+c)+'"></button></td>').join("")+"</tr>").join("")+'</tbody></table></div>';
+const cs=[...$("#task").querySelectorAll(".cell")];cs.forEach(b=>b.onclick=()=>{if(S.cur.done)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+setActs([{id:"ck",label:"Check",pri:true,fn:()=>{let ok=true;cs.forEach(b=>{const on=b.getAttribute("aria-pressed")==="true",good=okS.has(b.dataset.k);b.disabled=true;b.removeAttribute("aria-pressed");if(on&&good){b.classList.add("ok");b.textContent="\u2713"}else if(on){b.classList.add("no");b.textContent="\u2717";ok=false}else if(good){b.classList.add("miss");b.textContent="+";ok=false}});fb(ok?"All combinations right.":"Green is right. Red is something we don't say. A dashed plus is a combination you missed.",ok);done(ok)}}])};
+R.build=t=>{const tl=shuffle(t.tiles.map((w,i)=>({w,i})));const pk=[];$("#task").innerHTML='<p class="lbl">Tap the words in order</p><p class="prompt">'+rich(t.prompt)+'</p><div class="line" id="ln"></div><div class="tiles" id="tl"></div>';
+const draw=()=>{$("#ln").innerHTML=pk.length?pk.map((p,j)=>'<button class="tile on" data-j="'+j+'">'+esc(p.w)+'</button>').join(""):'<span class="sub">Tap words below</span>';$("#tl").innerHTML=tl.filter(x=>!pk.includes(x)).map(x=>'<button class="tile" data-i="'+x.i+'">'+esc(x.w)+'</button>').join("");
+$("#ln").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{if(S.cur.done)return;pk.splice(+b.dataset.j,1);draw()});$("#tl").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{if(S.cur.done)return;pk.push(tl.find(x=>x.i===+b.dataset.i));draw()})};draw();
+setActs([{id:"cl",label:"Clear",fn:()=>{if(S.cur.done)return;pk.length=0;draw()}},{id:"ck",label:"Check",pri:true,fn:()=>{if(!pk.length){fb("Tap some words first.");return}const v=pk.map(p=>p.w).join(" ");const ok=norm(v)===norm(t.answer);fb((ok?"Correct. ":"Answer: ")+'<span class="pill">'+esc(t.answer)+'</span> '+spk(t.answer),ok);done(ok)}}])};
+R.pairs=t=>{const L=t.pairs.map((p,i)=>({t:p[0],i}));const Rt=shuffle(t.pairs.map((p,i)=>({t:p[1],i})));let s=null,m=0;const got=new Set();
+$("#task").innerHTML='<p class="lbl">Tap a left part, then the right part that goes with it</p><p class="prompt">'+rich(t.prompt)+'</p><div class="pairs"><div>'+L.map(x=>'<button class="opt" data-l="'+x.i+'" aria-pressed="false">'+esc(x.t)+'</button>').join("")+'</div><div>'+Rt.map(x=>'<button class="opt" data-r="'+x.i+'">'+esc(x.t)+'</button>').join("")+'</div></div>';
+const ls=[...$("#task").querySelectorAll("[data-l]")],rs=[...$("#task").querySelectorAll("[data-r]")];setActs([]);
+ls.forEach(b=>b.onclick=()=>{if(got.has(+b.dataset.l))return;s=+b.dataset.l;ls.forEach(x=>{if(!got.has(+x.dataset.l))x.setAttribute("aria-pressed",x===b)})});
+rs.forEach(b=>b.onclick=()=>{const i=+b.dataset.r;if(got.has(i))return;if(s===null){fb("Tap a left part first.");return}$("#fb").innerHTML="";const lb=ls.find(x=>+x.dataset.l===s);
+if(i===s){got.add(i);[lb,b].forEach(x=>{x.removeAttribute("aria-pressed");x.classList.add("ok");x.disabled=true});s=null;if(got.size===L.length){fb(m?"All matched, "+m+" wrong "+(m===1?"try":"tries")+".":"All matched first time.",!m);done(!m)}}
+else{m++;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600)}})};
+R.sort=t=>{const cd=shuffle(t.cards.map((c,i)=>Object.assign({},c,{i})));const pl={};let sc=null;
+$("#task").innerHTML='<p class="lbl">Tap a card, then a group</p><p class="prompt">'+rich(t.prompt)+'</p><div class="tiles" id="pool"></div><div class="bk" id="bk"></div>';
+const draw=()=>{$("#pool").innerHTML=cd.filter(c=>pl[c.i]===undefined).map(c=>'<button class="tile" data-c="'+c.i+'" aria-pressed="'+(sc===c.i)+'">'+esc(c.t)+'</button>').join("")||'<span class="sub">All placed. Tap a card in a group to move it back.</span>';
+$("#bk").innerHTML=t.buckets.map((b,bi)=>'<div class="bx"><button class="bh" data-b="'+bi+'">'+esc(b)+'</button><div class="tiles">'+cd.filter(c=>pl[c.i]===bi).map(c=>'<button class="tile on" data-back="'+c.i+'">'+esc(c.t)+'</button>').join("")+'</div></div>').join("");
+$("#pool").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(S.cur.done)return;sc=+b.dataset.c;draw()});
+$("#bk").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(S.cur.done)return;if(sc===null){fb("Tap a card first.");return}$("#fb").innerHTML="";pl[sc]=+b.dataset.b;sc=null;draw()});
+$("#bk").querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{if(S.cur.done)return;delete pl[+b.dataset.back];draw()})};draw();
+setActs([{id:"ck",label:"Check",pri:true,fn:()=>{if(Object.keys(pl).length<cd.length){fb("Place every card first.");return}let ok=true;$("#bk").querySelectorAll("[data-back]").forEach(b=>{const c=cd.find(x=>x.i===+b.dataset.back);b.classList.remove("on");b.disabled=true;if(pl[c.i]===c.b)b.classList.add("ok");else{b.classList.add("no");ok=false}});fb(ok?"All in the right group.":"Red cards are in the wrong group.",ok);done(ok)}}])};
+R.mark=t=>{const tk=t.text.split(/\s+/);const sl=new Set();const cl=w=>w.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z'-]/g,"");
+const rng=ph=>{const p=ph.split(/\s+/).map(cl);for(let i=0;i<=tk.length-p.length;i++){if(p.every((w,j)=>cl(tk[i+j])===w))return p.map((_,j)=>i+j)}return []};
+const tg=t.mode==="errors"?t.targets.map(x=>Object.assign({},x,{r:rng(x.wrong)})):t.targets.map(x=>({c:x,r:rng(x)}));
+$("#task").innerHTML='<p class="lbl">'+(t.mode==="errors"?"Tap the wrong words":"Tap every word of each chunk")+'</p><p class="prompt" style="font-size:1em">'+rich(t.prompt)+'</p><div>'+tk.map((w,i)=>'<button class="tok" data-i="'+i+'" aria-pressed="false">'+esc(w)+'</button>').join("")+'</div>';
+const bs=[...$("#task").querySelectorAll(".tok")];bs.forEach(b=>b.onclick=()=>{if(S.cur.done)return;const i=+b.dataset.i;sl.has(i)?sl.delete(i):sl.add(i);b.setAttribute("aria-pressed",sl.has(i))});
+setActs([{id:"ck",label:"Check",pri:true,fn:()=>{if(!sl.size){fb("Tap at least one word.");return}const uni=new Set(tg.flatMap(x=>x.r));let ok=true;bs.forEach(b=>{b.disabled=true;b.removeAttribute("aria-pressed")});
+tg.forEach(x=>{const f=t.mode==="errors"?x.r.some(i=>sl.has(i)):x.r.every(i=>sl.has(i));x.f=f;if(!f)ok=false;x.r.forEach(i=>bs[i].classList.add(f?"ok":"miss"))});
+sl.forEach(i=>{if(!uni.has(i)){bs[i].classList.add("no");ok=false}});
+fb(t.mode==="errors"?tg.map(x=>(x.f?"Found: ":"Missed: ")+"<s>"+esc(x.wrong)+"</s>, should be "+esc(x.fix)+(x.why?". "+esc(x.why):"")).join("<br>"):"Chunks: "+tg.map(x=>'<span class="pill">'+esc(x.c)+'</span>').join(" "),ok);done(ok)}}])};
+R.open=t=>{$("#task").innerHTML='<p class="lbl">Write, then check yourself</p><p class="prompt">'+rich(t.prompt)+'</p><div class="hints">'+(t.use||[]).map(u=>'<span class="pill">'+esc(u)+'</span>').join("")+'</div><textarea id="ta" rows="5" placeholder="Your text"></textarea><div id="self"></div>';
+$("#ta").oninput=()=>{$("#fb").innerHTML=""};
+setActs([{id:"dn",label:"Show model",pri:true,fn:()=>{if(!$("#ta").value.trim()){fb("Write something first.");return}$("#fb").innerHTML="";
+$("#self").innerHTML='<p class="lbl" style="margin-top:14px">Check yourself</p>'+(t.checklist||[]).map(c=>'<label class="ckl"><input type="checkbox"> '+esc(c)+'</label>').join("")+'<div class="fb"><p class="lbl">Model</p>'+esc(t.model)+' '+spk(t.model)+'</div>';
+setActs([{id:"gd",label:"Mine is good",pri:true,fn:()=>done(true)},{id:"nw",label:"Needs work",fn:()=>done(false)}])}}])};
+
+/* Підсумок і словник */
+function summary(){S.screen="summary";const n=S.res.filter(r=>r.ok).length;const all=allItems();const ids=[...new Set(S.res.filter(r=>!r.ok).flatMap(r=>r.t.items||[]))];const it=ids.map(id=>all.find(x=>x.id===id)).filter(Boolean);const k=S.act==="mix"?"Mix":ACT[S.act].n;
+app.innerHTML='<div class="top"><button class="ghost" data-go="unit">Activities</button><span class="where">'+STAGES[S.stage-1]+': '+k+'</span></div><div class="task"><p class="score">'+n+' of '+S.res.length+'</p><p class="sub">'+(it.length?"These will come back in your next round:":"Clean run, nothing to repeat.")+'</p>'+it.map(i=>'<div class="di"><span class="pill big">'+esc(i.en)+'</span> '+spk(i.en)+'<p class="sub">'+esc(i.ua)+'</p></div>').join("")+'</div><div class="row"><button data-start="'+S.act+'">Try again</button>'+(S.stage<6?'<button class="pri" data-nextstage="1">Go to '+STAGES[S.stage]+'</button>':"")+'<button data-go="unit">Other activities</button></div>'}
+function dict(){S.screen="dict";const pool=S.units.length?sel():DATA.units;const all=pool.flatMap(u=>u.items.map(i=>Object.assign({},i,{u:u.u})));
+app.innerHTML='<div class="top"><button class="ghost" data-go="home">Back to units</button><span class="where">'+esc(S.units.length?ulabel():"All units")+'</span></div><h2 class="disp">Word list</h2><p class="sub" style="margin-bottom:12px">'+all.length+' words and phrases with their partners and word families.</p><input id="q" type="text" placeholder="Search in English or Ukrainian"><div id="dl" style="margin-top:12px"></div>';
+const draw=()=>{const q=($("#q").value||"").toLowerCase().trim();$("#dl").innerHTML=all.filter(i=>!q||i.en.toLowerCase().includes(q)||i.ua.toLowerCase().includes(q)||(i.col||[]).some(c=>c.toLowerCase().includes(q))).map(i=>'<div class="di"><span class="pill big">'+esc(i.en)+'</span> <span class="fam">'+esc(POS[i.pos]||i.pos||"")+'</span> '+spk(i.en)+' '+dots(store[i.id]||0)+'<p class="sub">'+esc(i.ua)+'. '+esc(i.def)+'. Unit '+i.u+'.</p>'+((i.col||[]).length?'<div style="margin-top:6px">'+i.col.map(c=>'<span class="tag">'+esc(c)+'</span>').join("")+'</div>':"")+((i.fam||[]).length?'<p class="fam">Family: '+i.fam.map(esc).join(", ")+'</p>':"")+'</div>').join("")||'<p class="empty">Nothing found. Try a shorter word.</p>'};$("#q").oninput=draw;draw()}
+
+/* Події */
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.say!==undefined){speak(d.say);return}
+if(b.id==="ddb"){const p=$("#ddp");const open=p.hidden;p.hidden=!open;b.setAttribute("aria-expanded",String(open));return}
+if(d.ddclose){closeDD();$("#ddb").focus();return}
+if(d.all){S.units=DATA.units.map(u=>u.u);app.querySelectorAll("[data-u]").forEach(c=>c.checked=true);refreshHome();return}
+if(d.none){S.units=[];app.querySelectorAll("[data-u]").forEach(c=>c.checked=false);refreshHome();return}
+if(d.go==="home")return home();if(d.go==="unit")return unitScreen();if(d.go==="dict")return dict();
+if(d.stage){S.stage=+d.stage;return unitScreen()}
+if(d.len!==undefined){S.len=+d.len;return unitScreen()}
+if(d.nextstage){S.stage=Math.min(6,S.stage+1);return unitScreen()}
+if(d.start){return start(d.start)}});
+app.addEventListener("change",e=>{const c=e.target;if(c.dataset&&c.dataset.u){const n=+c.dataset.u;S.units=c.checked?[...new Set(S.units.concat(n))]:S.units.filter(x=>x!==n);refreshHome()}});
+document.addEventListener("click",e=>{if(S.screen==="home"&&!e.target.closest(".dd"))closeDD()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.screen==="home")closeDD()});
+if(DATA.units.length===1)S.units=[DATA.units[0].u];
+home();
+</script>
+</body>
+</html>
