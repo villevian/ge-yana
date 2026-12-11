@@ -90,7 +90,15 @@ const KT={w:"слово",c:"колокація",pv:"фразове дієсло�
 const CONTR=[["i'm","i am"],["you're","you are"],["we're","we are"],["they're","they are"],["he's","he is"],["she's","she is"],["it's","it is"],["that's","that is"],["there's","there is"],["don't","do not"],["doesn't","does not"],["didn't","did not"],["isn't","is not"],["aren't","are not"],["wasn't","was not"],["weren't","were not"],["can't","cannot"],["couldn't","could not"],["won't","will not"],["wouldn't","would not"],["i've","i have"],["we've","we have"],["you've","you have"],["they've","they have"],["i'd","i would"],["i'll","i will"],["let's","let us"]];
 function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g," ").trim().replace(/[.?!]+$/,"").trim();for(const[a,b]of CONTR)s=s.replace(new RegExp("(^|[^a-z'])"+a.replace("'","'")+"(?=$|[^a-z'])","g"),"$1"+b);return s}
 function rich(s){return esc(s).replace(/\[([^\]]+)\]/g,(m,x)=>`<span class="pill">${x}</span>`).replace(/\*([^*]+)\*/g,'<span class="hl">$1</span>').replace(/(^|[\s(«"])_{3,}(?=$|[\s.,!?:;)»"])/g,'$1<span class="slot"></span>')}
-let VOICE=null;function speak(t){try{const u=new SpeechSynthesisUtterance(String(t).replace(/\b(sb|sth)\b/g,m=>m==="sb"?"somebody":"something"));u.lang="en-GB";const vs=speechSynthesis.getVoices();VOICE=VOICE||vs.find(v=>v.lang==="en-GB")||vs.find(v=>/^en/.test(v.lang));if(VOICE)u.voice=VOICE;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let VOICES=[];const PREF=[/Google UK English/i,/Sonia|Libby|Ryan|Maisie|Thomas/i,/Daniel|Kate|Serena|Arthur|Martha/i,/Google US English/i,/Samantha|Aria|Jenny|Guy|Zira|David/i];
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){VOICES=[]}return VOICES}
+function bestVoice(){if(ST.voice){const v=VOICES.find(x=>x.name===ST.voice);if(v)return v}
+ const gb=VOICES.filter(v=>/en[-_]GB/i.test(v.lang));for(const re of PREF){const v=(gb.find(x=>re.test(x.name))||VOICES.find(x=>re.test(x.name)));if(v)return v}return gb[0]||VOICES[0]||null}
+try{loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if(document.getElementById("vsel"))home()}}catch(e){}
+function say(t,v){const u=new SpeechSynthesisUtterance(String(t).replace(/\b(sb|sth)\b/g,m=>m==="sb"?"somebody":"something"));if(v){u.voice=v;u.lang=v.lang}else u.lang="en-GB";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function speak(t){try{if(!VOICES.length)loadVoices();if(VOICES.length){say(t,bestVoice());return}
+ let done=false;const go=()=>{if(done)return;done=true;loadVoices();const v=bestVoice();if(!v)noVoice();say(t,v)};speechSynthesis.addEventListener("voiceschanged",go,{once:true});setTimeout(go,700)}catch(e){}}
+let warned=false;function noVoice(){if(warned)return;warned=true;alert("На цьому пристрої немає англійського голосу, тому текст читає системний голос з неправильною вимовою.\n\nWindows: Параметри → Час і мова → Мовлення → Додати голоси → English (United Kingdom).\nmacOS: Системні параметри → Спеціальні можливості → Озвучений вміст → Системний голос → Керувати голосами → English.\nАбо відкрийте сторінку в Google Chrome — там є голос Google UK English.")}
 const spk=t=>`<button class="spk" aria-label="Озвучити" data-say="${esc(t)}">🔊</button>`;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();speak(b.dataset.say)}},true);
 
@@ -137,15 +145,17 @@ function home(){S=null;const q=queue().length;const T=ST.role==="teacher";
  app.innerHTML=`<div class="top"><a class="back" href="../../index.html">← Мої уроки</a><div class="seg"><button data-r="student" class="${T?"":"on"}">Студент</button><button data-r="teacher" class="${T?"on":""}">Викладач</button></div></div>
  <h1>Тренажер лексики</h1><div class="mut sm">Outcomes Upper-Intermediate · ${UNITS.length} юнітів · ${Object.keys(ITEM).length} чанків</div>
  <div class="hero"><div class="n">${q}</div><div>${q===1?"чанк":"чанків"} на повтор</div><button class="btn w" id="rev" style="margin-top:10px" ${q?"":"disabled"}>Повторити · 5 хв</button>${q?"":`<div class="sm mut" style="margin-top:6px">Почни з будь-якого юніту — слова, які ще не засвоєні, з'являться тут.</div>`}</div>
- ${T?teacherPanel():""}
+ ${voicePicker()}${T?teacherPanel():""}
  <h2>Юніти</h2><div class="list">${UNITS.map(u=>`<button class="li" data-u="${u.u}"><span class="t"><b>Unit ${u.u} · ${esc(u.title)}</b><span class="sm mut">${u.items.length} чанків</span></span>${unitDots(u)}</button>`).join("")}</div>
  <div class="row2"><button class="btn l" id="dict">📖 Словник</button><button class="btn l" id="les">🖥 Режим уроку</button></div>${foot()}`;
  bar(null);
  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ST.role=b.dataset.r;save();home()});
  $("#rev").onclick=()=>start(reviewSession(10),"Повтор");
  app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const f=T?Object.assign({},ST.f,{units:[+b.dataset.u]}):{units:[+b.dataset.u],part:"",lvl:"mix",type:"all"};if(T){ST.f.units=[+b.dataset.u];save()}start(buildSession(f,10),"Unit "+b.dataset.u,f)});
- $("#dict").onclick=dict;$("#les").onclick=()=>lessonMode();
+ $("#dict").onclick=dict;const vs=$("#vsel");if(vs){vs.onchange=()=>{ST.voice=vs.value;save();speak("a gripping story")};$("#vtest").onclick=()=>speak("I burst into tears at the end.")}$("#les").onclick=()=>lessonMode();
  if(T)bindTeacher()}
+function voicePicker(){if(!VOICES.length)loadVoices();if(!VOICES.length)return `<div class="sm mut" style="margin:-4px 0 8px">🔊 Англійський голос не знайдено — натисни 🔊 на будь-якій картці, і я підкажу, як його додати.</div>`;const cur=bestVoice();
+ return `<label class="sm mut" for="vsel">🔊 Голос озвучення</label><div style="display:flex;gap:8px;margin:4px 0 8px"><select id="vsel">${VOICES.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select><button class="btn l" id="vtest" style="min-width:56px">▶</button></div>`}
 function teacherPanel(){const f=ST.f;const us=new Set(f.units);const parts=[...new Set(UNITS.filter(u=>!us.size||us.has(u.u)).flatMap(u=>Object.keys(u.parts)))].sort();
  return `<div class="filters"><b>Налаштування сесії</b>
  <label>Юніти (можна кілька)</label><div class="chips">${UNITS.map(u=>`<button class="chip ${us.has(u.u)?"on":""}" data-fu="${u.u}">${u.u}</button>`).join("")}</div>
