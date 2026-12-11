@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🔁 Outcomes B2 · Vocabulary drill</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-weight:300;color:#231f20;background:#fff;font-size:17px;line-height:1.5}
+header{display:flex;border-bottom:3px solid #1f7a8c}header .n{background:linear-gradient(120deg,#155e6b,#4fb3c4);color:#fff;font-size:30px;padding:8px 22px}
+header h1{margin:0;align-self:center;padding-left:16px;font-weight:500;font-size:26px;color:#4d4d4f}header h1 small{display:block;font-size:14px;color:#8a8b8d;font-weight:400}
+.wrap{max-width:1000px;margin:0 auto;padding:10px 20px 40px}.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.top a{color:#155e6b;text-decoration:none;font-weight:500}
+select{font:inherit;font-size:16px;padding:6px 8px;border-radius:6px;border:1.5px solid #c8c9cb;background:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav button{border:1.5px solid #1f7a8c;background:#fff;color:#155e6b;border-radius:20px;font:500 15px "Fira Sans";cursor:pointer;padding:7px 15px}nav button.on{background:#1f7a8c;color:#fff}
+nav button small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.how{color:#55585c;font-size:15px;margin:2px 0 12px}
+.card{background:#eef8fa;border:2px solid #b9e0e7;border-radius:14px;padding:18px 22px;margin:10px 0;min-height:100px}
+.card .tag{font-size:12px;font-weight:600;color:#155e6b;text-transform:uppercase;letter-spacing:.05em}.card .p{font-size:24px;font-weight:500;margin:6px 0}
+.card .a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #b9e0e7}.card.open .a{display:block}.card .a b{font-size:22px;color:#155e6b;display:block}.card .a i{color:#55585c}
+.ex0{background:#f3faf5;border:1px dashed #9fd3b1;border-radius:10px;padding:10px 14px;margin:8px 0 14px;font-size:15.5px}.ex0 b.z{display:inline-block;background:#2e7d4f;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;margin-right:6px}
+.ex0 .ans{color:#1e6b3d;font-weight:500}
+.btn{background:#1f7a8c;color:#fff;border:0;border-radius:6px;padding:9px 16px;font:500 15px "Fira Sans";cursor:pointer;margin:3px 6px 3px 0}.btn.l{background:#fff;color:#4d4d4f;border:1.5px solid #c8c9cb}.btn.g{background:#2e7d4f}.btn.r{background:#b03a2e}
+.stat{font-weight:600;color:#155e6b;margin-left:8px}
+.row{border-bottom:1px solid #eef0f2;padding:10px 0}.row .q{font-weight:400}.row .n{display:inline-block;min-width:26px;font-weight:600;color:#155e6b}
+.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 12px;border:1.5px solid #d6dadd;border-radius:8px;background:#fff;font:inherit;cursor:pointer}.opt:hover{border-color:#1f7a8c}
+.opt.ok{background:#d9f2e2;border-color:#2e7d4f}.opt.no{background:#fbe3e0;border-color:#b03a2e}
+input.g{font:inherit;font-size:16px;padding:6px 10px;border:1.5px solid #c8c9cb;border-radius:6px;width:260px;max-width:100%}input.g.ok{border-color:#2e7d4f;background:#f1fbf4}input.g.no{border-color:#b03a2e;background:#fdf1ef}
+input.g.wide{width:100%;margin-top:6px}
+.fb{font-size:15px;margin-top:4px}.fb.ok{color:#1e6b3d}.fb.no{color:#b03a2e}
+em.it{font-style:italic;background:#fff3c4;padding:0 3px;border-radius:3px}
+.model{display:none;background:#f6f7f8;border-left:4px solid #1f7a8c;border-radius:6px;padding:8px 12px;margin-top:6px;font-size:15.5px}.model.on{display:block}
+.chips span{display:inline-block;background:#e3f2f5;color:#155e6b;border-radius:14px;padding:2px 10px;margin:2px;font-size:14px;font-weight:500}
+textarea{font:inherit;font-size:16px;width:100%;min-height:70px;padding:8px 10px;border:1.5px solid #c8c9cb;border-radius:6px;margin-top:6px}
+.miss{font-size:14px;color:#55585c;margin-top:8px}
+footer{max-width:1000px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:#77787b}
+</style></head><body>
+<header><div class="n">🔁</div><h1>Outcomes B2 · Vocabulary drill<small>Outcomes 3e Upper-Intermediate · Vocabulary Builder · from remembering to using</small></h1></header>
+<div class="wrap">
+<div class="top"><a href="../../index.html">← My lessons</a> <a href="index.html">→ New trainer</a>
+ Unit: <select id="unit"></select> Part: <select id="part"><option value="">all</option></select>
+ <span class="stat" id="tot"></span></div>
+<nav id="nav"></nav>
+<div id="main"></div>
+</div>
+<footer>Vocabulary: Outcomes 3rd ed. Upper-Intermediate (National Geographic Learning / Cengage), Vocabulary Builder. Valentyna Hordiienko · Middle Learning Architect</footer>
+<script src="vocab-data.js"></script>
+<script>
+const $=id=>document.getElementById(id),sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ital=s=>esc(s).replace(/\*([^*]+)\*/g,'<em class="it">$1</em>');
+const norm=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?,;:]+$/,"").replace(/\s+/g," ").trim();
+const LV=[["remember","1 · Remember","say it in English"],["understand","2 · Understand","choose the meaning"],["apply","3 · Apply","fill the gap"],["analyse","4 · Analyse","replace · fix"],["evaluate","5 · Evaluate","give your opinion"],["create","6 · Create","tell · write · act"]];
+let U=null,lvl="remember";
+$("unit").innerHTML=VOCAB.units.map((u,i)=>`<option value="${i}">Unit ${u.u} · ${u.title}</option>`).join("");
+function setUnit(){U=VOCAB.units[+$("unit").value];$("part").innerHTML='<option value="">all</option>'+Object.entries(U.parts).map(([k,v])=>`<option value="${k}">${k} (${v})</option>`).join("");$("tot").textContent=U.items.length+" words & phrases";draw()}
+$("unit").onchange=setUnit;$("part").onchange=draw;
+$("nav").innerHTML=LV.map(([k,t,s])=>`<button data-l="${k}">${t}<small>${s}</small></button>`).join("");
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{lvl=b.dataset.l;draw()});
+const item=id=>U.items.find(x=>x.id===id)||{};
+const inPart=id=>!$("part").value||item(id).p===$("part").value;
+function draw(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.l===lvl));({remember:rem,understand:und,apply:app,analyse:ana,evaluate:eva,create:cre})[lvl]()}
+
+/* 1 REMEMBER */
+let rq=[],rc=null,rok=0,rmiss=[];
+function rem(){const its=U.items.filter(x=>inPart(x.id));const e=its[0];
+ $("main").innerHTML=`<p class="how">See the Ukrainian (or the definition) → say the English phrase <b>aloud</b> → click “Show”. Cards you miss come back at the end.</p>
+ <div class="ex0"><b class="z">0</b>Example: <i>${esc(e.ua)}</i> → you say: <span class="ans">${esc(e.en)}</span></div>
+ Prompt: <select id="rm"><option value="ua">Ukrainian</option><option value="def">English definition</option><option value="mix">mixed</option></select>
+ <button class="btn l" onclick="rStart()">↺ New round</button><span class="stat" id="rs"></span>
+ <div class="card" id="rcard"></div><button class="btn" onclick="$('rcard').classList.add('open')">👁 Show</button><button class="btn g" onclick="rAns(1)">✓ Got it</button><button class="btn r" onclick="rAns(0)">✗ Again</button>
+ <div class="miss" id="rmiss"></div>`;rStart()}
+function rStart(){rq=sh(U.items.filter(x=>inPart(x.id)));rok=0;rmiss=[];rNext()}
+function rNext(){rc=rq.shift();if(!rc){$("rcard").className="card";$("rcard").innerHTML='<div class="p">🎉 Round complete!</div>';$("rs").textContent=`✓ ${rok}`;return}
+ const m=$("rm").value,useDef=m==="def"||(m==="mix"&&Math.random()<.5);
+ $("rcard").className="card";$("rcard").innerHTML=`<div class="tag">${U.u}${rc.p} · ${{w:"word",c:"collocation",pv:"phrasal verb",ph:"phrase / idiom"}[rc.k]||""}</div><div class="p">${esc(useDef?rc.def:rc.ua)}</div><div class="a"><b>${esc(rc.en)}</b><i>${esc(useDef?rc.ua:rc.def)}</i></div>`;
+ $("rs").textContent=`✓ ${rok} · left ${rq.length+1}`}
+function rAns(ok){if(!rc)return;if(ok)rok++;else{rq.push(rc);if(!rmiss.includes(rc.en))rmiss.push(rc.en)}$("rmiss").innerHTML=rmiss.length?"Practise again: "+rmiss.map(x=>"<b>"+esc(x)+"</b>").join(" · "):"";rNext()}
+
+/* 2 UNDERSTAND */
+function und(){const qs=U.q.understand.filter(x=>inPart(x.i));if(!qs.length){$("main").innerHTML='<p class="how">No questions for this part.</p>';return}
+ const [e,...rest]=qs;
+ $("main").innerHTML=`<p class="how">Choose the correct meaning. Read the explanation after you answer.</p>
+ <div class="ex0"><b class="z">0</b>${esc(e.q)} → <span class="ans">${esc(e.o[e.a])}</span><br><span style="color:#55585c">${esc(e.why)}</span></div>`+
+ rest.map((x,n)=>{const o=sh(x.o.map((t,i)=>({t,ok:i===x.a})));return `<div class="row" id="u${n}"><span class="n">${n+1}</span><span class="q">${esc(x.q)}</span>${o.map(z=>`<button class="opt" data-ok="${z.ok?1:0}">${esc(z.t)}</button>`).join("")}<div class="fb" style="display:none">${esc(x.why)}</div></div>`}).join("")+
+ '<p class="stat" id="us"></p>';
+ let sc=0,done=0;document.querySelectorAll("#main .row").forEach(r=>r.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(r.dataset.d)return;r.dataset.d=1;done++;const ok=b.dataset.ok==="1";if(ok)sc++;b.classList.add(ok?"ok":"no");r.querySelector('[data-ok="1"]').classList.add("ok");const f=r.querySelector(".fb");f.style.display="block";f.className="fb "+(ok?"ok":"no");$("us").textContent=`${sc} / ${done}`}))}
+
+/* 3 APPLY */
+function app(){const qs=U.q.apply.filter(x=>inPart(x.i));if(!qs.length){$("main").innerHTML='<p class="how">No sentences for this part.</p>';return}
+ const [e,...rest]=qs;
+ $("main").innerHTML=`<p class="how">Read the sentence aloud and write the missing word(s). Then click “Check”.</p>
+ <div class="ex0"><b class="z">0</b>${esc(e.s).replace("___",`<span class="ans">${esc(e.a)}</span>`)}</div>`+
+ rest.map((x,n)=>`<div class="row"><span class="n">${n+1}</span>${esc(x.s).replace("___",`<input class="g" data-a="${esc(x.a)}">`)}<div class="fb"></div></div>`).join("")+
+ `<button class="btn" onclick="chkApp()">Check</button><button class="btn l" onclick="showApp()">Show answers</button><span class="stat" id="as"></span>`}
+function chkApp(){let sc=0,n=0;document.querySelectorAll("#main input.g").forEach(i=>{n++;const ok=norm(i.value)===norm(i.dataset.a);if(ok)sc++;i.className="g "+(i.value?(ok?"ok":"no"):"");const f=i.parentNode.querySelector(".fb");f.textContent=i.value&&!ok?"✗ Try again":ok?"✓":"";f.className="fb "+(ok?"ok":"no")});$("as").textContent=`${sc} / ${n}`}
+function showApp(){document.querySelectorAll("#main input.g").forEach(i=>{const f=i.parentNode.querySelector(".fb");f.innerHTML="→ <b>"+esc(i.dataset.a)+"</b>";f.className="fb ok"})}
+
+/* 4 ANALYSE */
+function ana(){const qs=U.q.analyse.filter(x=>inPart(x.i));if(!qs.length){$("main").innerHTML='<p class="how">No sentences for this part.</p>';return}
+ const rep=qs.filter(x=>x.t==="replace"),fix=qs.filter(x=>x.t==="fix");
+ const block=(arr,title,how,isFix)=>{if(!arr.length)return"";const [e,...rest]=arr;return `<h3 style="font-weight:600;color:#155e6b;margin:16px 0 4px">${title}</h3><p class="how">${how}</p>
+  <div class="ex0"><b class="z">0</b>${ital(e.s)} → <span class="ans">${esc(e.a)}</span>${e.why?` <span style="color:#55585c">(${esc(e.why)})</span>`:""}</div>`+
+  rest.map((x,n)=>`<div class="row"><span class="n">${n+1}</span>${ital(x.s)}<input class="g${isFix?" wide":""}" data-a="${esc(x.a)}" data-why="${esc(x.why||"")}" placeholder="${isFix?"Write the correct sentence":"New word / phrase"}"><div class="fb"></div></div>`).join("")};
+ $("main").innerHTML=block(rep,"A · Replace it","Replace the words in <em class=\"it\">yellow</em> with a word or phrase from the unit.",false)+block(fix,"B · Be the teacher","Each sentence has ONE mistake. Write the correct sentence.",true)+
+ `<button class="btn" onclick="chkAna()">Check</button><button class="btn l" onclick="showAna()">Show answers</button><span class="stat" id="ns"></span>`}
+function chkAna(){let sc=0,n=0;document.querySelectorAll("#main input.g").forEach(i=>{n++;const ok=norm(i.value)===norm(i.dataset.a);if(ok)sc++;i.classList.remove("ok","no");if(i.value)i.classList.add(ok?"ok":"no");const f=i.parentNode.querySelector(".fb");f.textContent=!i.value?"":ok?"✓"+(i.dataset.why?" — "+i.dataset.why:""):"✗ Not quite — check the collocation / preposition";f.className="fb "+(ok?"ok":"no")});$("ns").textContent=`${sc} / ${n}`}
+function showAna(){document.querySelectorAll("#main input.g").forEach(i=>{const f=i.parentNode.querySelector(".fb");f.innerHTML="→ <b>"+esc(i.dataset.a)+"</b>"+(i.dataset.why?" — "+esc(i.dataset.why):"");f.className="fb ok"})}
+
+/* 5 EVALUATE */
+function eva(){const qs=U.q.evaluate.filter(x=>x.i.some(inPart));if(!qs.length){$("main").innerHTML='<p class="how">No questions for this part.</p>';return}
+ const [e,...rest]=qs;
+ $("main").innerHTML=`<p class="how">Answer each question <b>aloud</b> for about 1 minute. Use the phrase(s) in blue and give a reason. Then compare with the model answer.</p>
+ <div class="ex0"><b class="z">0</b>${esc(e.q)}<br><span class="ans">${esc(e.m)}</span></div>`+
+ rest.map((x,n)=>`<div class="row"><span class="n">${n+1}</span><span class="q">${esc(x.q)}</span><div class="chips">${x.i.map(id=>`<span>${esc(item(id).en)}</span>`).join("")}</div>
+ <textarea placeholder="Notes (optional)"></textarea><button class="btn l" onclick="this.nextElementSibling.classList.toggle('on')">Model answer</button><div class="model">${esc(x.m)}</div></div>`).join("")}
+
+/* 6 CREATE */
+function cre(){const qs=U.q.create.filter(x=>x.i.some(inPart));if(!qs.length){$("main").innerHTML='<p class="how">No tasks for this part.</p>';return}
+ $("main").innerHTML=`<p class="how">Use <b>all</b> the phrases in blue. Speak first, then write. The counter shows which phrases you used.</p>
+ <div class="ex0"><b class="z">0</b>Example: open “Model” under task 1 to see what a good answer looks like — then write your own, different story.</div>`+
+ qs.map((x,n)=>`<div class="row"><span class="n">${n+1}</span><span class="q">${esc(x.task)}</span><div class="chips">${x.i.map(id=>`<span data-k="${esc(item(id).en)}">${esc(item(id).en)}</span>`).join("")}</div>
+ <textarea oninput="cnt(this)" placeholder="Write here…"></textarea><div class="fb ok"></div><button class="btn l" onclick="this.nextElementSibling.classList.toggle('on')">Model</button><div class="model">${esc(x.m)}</div></div>`).join("")}
+function key(p){return p.toLowerCase().replace(/\b(something|sb|sth|a|an|the|be|my)\b/g," ").replace(/[()/]/g," ").split(/\s+/).filter(w=>w.length>2)}
+function cnt(t){const v=t.value.toLowerCase();const chips=[...t.parentNode.querySelectorAll(".chips span")];let u=0;chips.forEach(c=>{const ws=key(c.dataset.k);const ok=ws.length&&ws.every(w=>v.includes(w.slice(0,Math.max(3,w.length-2))));c.style.background=ok?"#d9f2e2":"";c.style.color=ok?"#1e6b3d":"";if(ok)u++});
+ t.nextElementSibling.textContent=`${u} / ${chips.length} phrases used`+(u===chips.length?" ✓ Great!":"")}
+setUnit();
+</script></body></html>

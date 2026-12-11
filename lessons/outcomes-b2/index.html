@@ -1,123 +1,274 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>🔁 Outcomes B2 · Vocabulary drill</title>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тренажер лексики · Outcomes B2</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-weight:300;color:#231f20;background:#fff;font-size:17px;line-height:1.5}
-header{display:flex;border-bottom:3px solid #1f7a8c}header .n{background:linear-gradient(120deg,#155e6b,#4fb3c4);color:#fff;font-size:30px;padding:8px 22px}
-header h1{margin:0;align-self:center;padding-left:16px;font-weight:500;font-size:26px;color:#4d4d4f}header h1 small{display:block;font-size:14px;color:#8a8b8d;font-weight:400}
-.wrap{max-width:1000px;margin:0 auto;padding:10px 20px 40px}.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.top a{color:#155e6b;text-decoration:none;font-weight:500}
-select{font:inherit;font-size:16px;padding:6px 8px;border-radius:6px;border:1.5px solid #c8c9cb;background:#fff}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav button{border:1.5px solid #1f7a8c;background:#fff;color:#155e6b;border-radius:20px;font:500 15px "Fira Sans";cursor:pointer;padding:7px 15px}nav button.on{background:#1f7a8c;color:#fff}
-nav button small{display:block;font-size:11px;font-weight:400;opacity:.8}
-.how{color:#55585c;font-size:15px;margin:2px 0 12px}
-.card{background:#eef8fa;border:2px solid #b9e0e7;border-radius:14px;padding:18px 22px;margin:10px 0;min-height:100px}
-.card .tag{font-size:12px;font-weight:600;color:#155e6b;text-transform:uppercase;letter-spacing:.05em}.card .p{font-size:24px;font-weight:500;margin:6px 0}
-.card .a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #b9e0e7}.card.open .a{display:block}.card .a b{font-size:22px;color:#155e6b;display:block}.card .a i{color:#55585c}
-.ex0{background:#f3faf5;border:1px dashed #9fd3b1;border-radius:10px;padding:10px 14px;margin:8px 0 14px;font-size:15.5px}.ex0 b.z{display:inline-block;background:#2e7d4f;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;margin-right:6px}
-.ex0 .ans{color:#1e6b3d;font-weight:500}
-.btn{background:#1f7a8c;color:#fff;border:0;border-radius:6px;padding:9px 16px;font:500 15px "Fira Sans";cursor:pointer;margin:3px 6px 3px 0}.btn.l{background:#fff;color:#4d4d4f;border:1.5px solid #c8c9cb}.btn.g{background:#2e7d4f}.btn.r{background:#b03a2e}
-.stat{font-weight:600;color:#155e6b;margin-left:8px}
-.row{border-bottom:1px solid #eef0f2;padding:10px 0}.row .q{font-weight:400}.row .n{display:inline-block;min-width:26px;font-weight:600;color:#155e6b}
-.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 12px;border:1.5px solid #d6dadd;border-radius:8px;background:#fff;font:inherit;cursor:pointer}.opt:hover{border-color:#1f7a8c}
-.opt.ok{background:#d9f2e2;border-color:#2e7d4f}.opt.no{background:#fbe3e0;border-color:#b03a2e}
-input.g{font:inherit;font-size:16px;padding:6px 10px;border:1.5px solid #c8c9cb;border-radius:6px;width:260px;max-width:100%}input.g.ok{border-color:#2e7d4f;background:#f1fbf4}input.g.no{border-color:#b03a2e;background:#fdf1ef}
-input.g.wide{width:100%;margin-top:6px}
-.fb{font-size:15px;margin-top:4px}.fb.ok{color:#1e6b3d}.fb.no{color:#b03a2e}
-em.it{font-style:italic;background:#fff3c4;padding:0 3px;border-radius:3px}
-.model{display:none;background:#f6f7f8;border-left:4px solid #1f7a8c;border-radius:6px;padding:8px 12px;margin-top:6px;font-size:15.5px}.model.on{display:block}
-.chips span{display:inline-block;background:#e3f2f5;color:#155e6b;border-radius:14px;padding:2px 10px;margin:2px;font-size:14px;font-weight:500}
-textarea{font:inherit;font-size:16px;width:100%;min-height:70px;padding:8px 10px;border:1.5px solid #c8c9cb;border-radius:6px;margin-top:6px}
-.miss{font-size:14px;color:#55585c;margin-top:8px}
-footer{max-width:1000px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:#77787b}
+:root{--a:#1f7a8c;--a2:#e4f3f6;--ink:#1d2327;--mut:#667078;--line:#e3e7ea;--ok:#2e7d4f;--okb:#e3f5ea;--no:#b5402f;--nob:#fbe9e6;--bg:#fff;--r:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit}
+.app{max-width:720px;margin:0 auto;padding:12px 16px 110px;min-height:100vh}
+h1{font-size:22px;margin:6px 0 2px}h2{font-size:18px;margin:18px 0 8px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--a);border-radius:999px;overflow:hidden;margin-left:auto}
+.seg button{border:0;background:#fff;padding:8px 14px;min-height:40px;cursor:pointer}.seg button.on{background:var(--a);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:var(--r);border:0;background:var(--a);color:#fff;font-weight:600;cursor:pointer}
+.btn.l{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.btn.g{background:var(--ok)}.btn.r{background:var(--no)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.w{width:100%}
+.hero{background:var(--a2);border-radius:16px;padding:16px;margin:12px 0}
+.hero .n{font-size:30px;font-weight:700;color:var(--a)}
+.list{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.li{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:56px;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;width:100%;text-align:left;border-left:0;border-right:0;border-top:0}
+.li:last-child{border-bottom:0}.li .t{flex:1}.li b{display:block}
+.dots{display:inline-flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}.dots i.f{background:var(--a)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.filters{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0}
+.filters label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.chip.on{border-color:var(--a);background:var(--a2);color:var(--a);font-weight:600}
+select,input[type=text],input[type=search],textarea{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r);background:#fff}
+textarea{min-height:130px}
+/* session */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}
+.steps span{height:8px;border-radius:4px;background:var(--line)}.steps span.d{background:#9fcfd9}.steps span.c{background:var(--a)}
+.steps-l{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font-size:11px;color:var(--mut);text-align:center}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:14px;color:var(--mut)}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:18px;margin:8px 0}
+.prompt{font-size:20px;line-height:1.45;margin:0 0 12px}
+.pill{display:inline-block;background:var(--a2);color:var(--a);font-weight:600;border-radius:999px;padding:1px 10px;margin:1px 0}
+.slot{display:inline-block;min-width:70px;border-bottom:2px dashed var(--a);margin:0 3px;height:1.1em;vertical-align:-2px}
+.hl{background:#fff1b8;border-radius:4px;padding:0 3px}
+.spk{border:0;background:var(--a2);color:var(--a);border-radius:50%;width:36px;height:36px;min-width:36px;cursor:pointer;font-size:16px;vertical-align:middle;margin-left:6px}
+.big{font-size:28px;font-weight:700}
+.ans{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.opt{display:block;width:100%;text-align:left;min-height:52px;margin:8px 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;cursor:pointer}
+.opt.sel{border-color:var(--a);background:var(--a2)}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.no{border-color:var(--no);background:var(--nob)}
+.opt.miss{border:2px dashed var(--ok)}
+.opt .why{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.fb{border-radius:var(--r);padding:12px 14px;margin:12px 0;font-size:15px}
+.fb.ok{background:var(--okb);color:#1d5a37}.fb.no{background:var(--nob);color:#8a2f22}
+.fb s{opacity:.8}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tile{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.tile.used{opacity:.3}
+.built{min-height:56px;border:2px dashed var(--line);border-radius:var(--r);padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.built .tile{background:var(--a2);border-color:var(--a)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pp{min-height:52px;width:100%;margin:0 0 8px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left}
+.pp.sel{border-color:var(--a);background:var(--a2)}.pp.done{border-color:var(--ok);background:var(--okb);cursor:default}.pp.bad{border-color:var(--no);background:var(--nob)}
+.bk{border:2px dashed var(--line);border-radius:var(--r);padding:10px;margin:8px 0;min-height:60px;cursor:pointer}
+.bk h4{margin:0 0 6px;font-size:15px}
+.bk.tgt{border-color:var(--a);background:var(--a2)}
+.mk{display:inline-block;padding:4px 3px;margin:2px 0;border-radius:6px;cursor:pointer;min-height:36px;line-height:28px}
+.mk.sel{background:#fff1b8}.mk.ok{background:var(--okb);color:#1d5a37}.mk.no{background:var(--nob);color:#8a2f22;text-decoration:line-through}.mk.miss{outline:2px dashed var(--ok)}
+table.grid{border-collapse:collapse;width:100%;font-size:15px}table.grid th,table.grid td{border:1px solid var(--line);padding:6px;text-align:center}
+table.grid th:first-child,table.grid td:first-child{text-align:left}
+.cell{width:44px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.cell.sel{background:var(--a2);border-color:var(--a)}.cell.ok{background:var(--okb);border-color:var(--ok)}.cell.no{background:var(--nob);border-color:var(--no)}.cell.miss{border:2px dashed var(--ok)}
+.ck label{display:flex;gap:10px;align-items:center;min-height:44px}
+.ck input{width:22px;height:22px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:8px}.bar .btn{flex:1}
+.dict .li{cursor:default}
+.lesson .prompt{font-size:34px}.lesson .big{font-size:44px}.lesson .opt{font-size:26px}.lesson .ans{font-size:28px}
+footer{font-size:12px;color:var(--mut);text-align:center;margin:28px 0 10px}
+.back{border:0;background:none;color:var(--a);font-weight:600;min-height:44px;cursor:pointer;padding:0}
 </style></head><body>
-<header><div class="n">🔁</div><h1>Outcomes B2 · Vocabulary drill<small>Outcomes 3e Upper-Intermediate · Vocabulary Builder · from remembering to using</small></h1></header>
-<div class="wrap">
-<div class="top"><a href="../../index.html">← My lessons</a>
- Unit: <select id="unit"></select> Part: <select id="part"><option value="">all</option></select>
- <span class="stat" id="tot"></span></div>
-<nav id="nav"></nav>
-<div id="main"></div>
-</div>
-<footer>Vocabulary: Outcomes 3rd ed. Upper-Intermediate (National Geographic Learning / Cengage), Vocabulary Builder. Valentyna Hordiienko · Middle Learning Architect</footer>
+<div class="app" id="app"></div>
+<div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
 <script src="vocab-data.js"></script>
 <script>
-const $=id=>document.getElementById(id),sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const ital=s=>esc(s).replace(/\*([^*]+)\*/g,'<em class="it">$1</em>');
-const norm=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?,;:]+$/,"").replace(/\s+/g," ").trim();
-const LV=[["remember","1 · Remember","say it in English"],["understand","2 · Understand","choose the meaning"],["apply","3 · Apply","fill the gap"],["analyse","4 · Analyse","replace · fix"],["evaluate","5 · Evaluate","give your opinion"],["create","6 · Create","tell · write · act"]];
-let U=null,lvl="remember";
-$("unit").innerHTML=VOCAB.units.map((u,i)=>`<option value="${i}">Unit ${u.u} · ${u.title}</option>`).join("");
-function setUnit(){U=VOCAB.units[+$("unit").value];$("part").innerHTML='<option value="">all</option>'+Object.entries(U.parts).map(([k,v])=>`<option value="${k}">${k} (${v})</option>`).join("");$("tot").textContent=U.items.length+" words & phrases";draw()}
-$("unit").onchange=setUnit;$("part").onchange=draw;
-$("nav").innerHTML=LV.map(([k,t,s])=>`<button data-l="${k}">${t}<small>${s}</small></button>`).join("");
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{lvl=b.dataset.l;draw()});
-const item=id=>U.items.find(x=>x.id===id)||{};
-const inPart=id=>!$("part").value||item(id).p===$("part").value;
-function draw(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.l===lvl));({remember:rem,understand:und,apply:app,analyse:ana,evaluate:eva,create:cre})[lvl]()}
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LV=["Згадай","Зрозумій","Використай","Розбери","Оціни","Створи"];
+const KT={w:"слово",c:"колокація",pv:"фразове дієслово",ph:"фраза / ідіома"};
+const CONTR=[["i'm","i am"],["you're","you are"],["we're","we are"],["they're","they are"],["he's","he is"],["she's","she is"],["it's","it is"],["that's","that is"],["there's","there is"],["don't","do not"],["doesn't","does not"],["didn't","did not"],["isn't","is not"],["aren't","are not"],["wasn't","was not"],["weren't","were not"],["can't","cannot"],["couldn't","could not"],["won't","will not"],["wouldn't","would not"],["i've","i have"],["we've","we have"],["you've","you have"],["they've","they have"],["i'd","i would"],["i'll","i will"],["let's","let us"]];
+function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g," ").trim().replace(/[.?!]+$/,"").trim();for(const[a,b]of CONTR)s=s.replace(new RegExp("(^|[^a-z'])"+a.replace("'","'")+"(?=$|[^a-z'])","g"),"$1"+b);return s}
+function rich(s){return esc(s).replace(/\[([^\]]+)\]/g,(m,x)=>`<span class="pill">${x}</span>`).replace(/\*([^*]+)\*/g,'<span class="hl">$1</span>').replace(/_{3,}/g,'<span class="slot"></span>')}
+let VOICE=null;function speak(t){try{const u=new SpeechSynthesisUtterance(String(t).replace(/\b(sb|sth)\b/g,m=>m==="sb"?"somebody":"something"));u.lang="en-GB";const vs=speechSynthesis.getVoices();VOICE=VOICE||vs.find(v=>v.lang==="en-GB")||vs.find(v=>/^en/.test(v.lang));if(VOICE)u.voice=VOICE;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const spk=t=>`<button class="spk" aria-label="Озвучити" data-say="${esc(t)}">🔊</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();speak(b.dataset.say)}},true);
 
-/* 1 REMEMBER */
-let rq=[],rc=null,rok=0,rmiss=[];
-function rem(){const its=U.items.filter(x=>inPart(x.id));const e=its[0];
- $("main").innerHTML=`<p class="how">See the Ukrainian (or the definition) → say the English phrase <b>aloud</b> → click “Show”. Cards you miss come back at the end.</p>
- <div class="ex0"><b class="z">0</b>Example: <i>${esc(e.ua)}</i> → you say: <span class="ans">${esc(e.en)}</span></div>
- Prompt: <select id="rm"><option value="ua">Ukrainian</option><option value="def">English definition</option><option value="mix">mixed</option></select>
- <button class="btn l" onclick="rStart()">↺ New round</button><span class="stat" id="rs"></span>
- <div class="card" id="rcard"></div><button class="btn" onclick="$('rcard').classList.add('open')">👁 Show</button><button class="btn g" onclick="rAns(1)">✓ Got it</button><button class="btn r" onclick="rAns(0)">✗ Again</button>
- <div class="miss" id="rmiss"></div>`;rStart()}
-function rStart(){rq=sh(U.items.filter(x=>inPart(x.id)));rok=0;rmiss=[];rNext()}
-function rNext(){rc=rq.shift();if(!rc){$("rcard").className="card";$("rcard").innerHTML='<div class="p">🎉 Round complete!</div>';$("rs").textContent=`✓ ${rok}`;return}
- const m=$("rm").value,useDef=m==="def"||(m==="mix"&&Math.random()<.5);
- $("rcard").className="card";$("rcard").innerHTML=`<div class="tag">${U.u}${rc.p} · ${{w:"word",c:"collocation",pv:"phrasal verb",ph:"phrase / idiom"}[rc.k]||""}</div><div class="p">${esc(useDef?rc.def:rc.ua)}</div><div class="a"><b>${esc(rc.en)}</b><i>${esc(useDef?rc.ua:rc.def)}</i></div>`;
- $("rs").textContent=`✓ ${rok} · left ${rq.length+1}`}
-function rAns(ok){if(!rc)return;if(ok)rok++;else{rq.push(rc);if(!rmiss.includes(rc.en))rmiss.push(rc.en)}$("rmiss").innerHTML=rmiss.length?"Practise again: "+rmiss.map(x=>"<b>"+esc(x)+"</b>").join(" · "):"";rNext()}
+/* ===== state ===== */
+let ST={m:{},seen:{},f:{units:[],part:"",lvl:"mix",type:"all"},role:"student"};
+try{const s=JSON.parse(localStorage.getItem("ob2-trainer")||"null");if(s)ST=Object.assign(ST,s)}catch(e){}
+function save(){try{localStorage.setItem("ob2-trainer",JSON.stringify(ST))}catch(e){}}
+const UNITS=VOCAB.units,ITEM={};UNITS.forEach(u=>u.items.forEach(it=>{it.unit=u.u;ITEM[it.id]=it}));
+const mast=id=>ST.m[id]||0;
+function queue(){return Object.keys(ST.seen).filter(id=>ITEM[id]&&mast(id)<2)}
 
-/* 2 UNDERSTAND */
-function und(){const qs=U.q.understand.filter(x=>inPart(x.i));if(!qs.length){$("main").innerHTML='<p class="how">No questions for this part.</p>';return}
- const [e,...rest]=qs;
- $("main").innerHTML=`<p class="how">Choose the correct meaning. Read the explanation after you answer.</p>
- <div class="ex0"><b class="z">0</b>${esc(e.q)} → <span class="ans">${esc(e.o[e.a])}</span><br><span style="color:#55585c">${esc(e.why)}</span></div>`+
- rest.map((x,n)=>{const o=sh(x.o.map((t,i)=>({t,ok:i===x.a})));return `<div class="row" id="u${n}"><span class="n">${n+1}</span><span class="q">${esc(x.q)}</span>${o.map(z=>`<button class="opt" data-ok="${z.ok?1:0}">${esc(z.t)}</button>`).join("")}<div class="fb" style="display:none">${esc(x.why)}</div></div>`}).join("")+
- '<p class="stat" id="us"></p>';
- let sc=0,done=0;document.querySelectorAll("#main .row").forEach(r=>r.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(r.dataset.d)return;r.dataset.d=1;done++;const ok=b.dataset.ok==="1";if(ok)sc++;b.classList.add(ok?"ok":"no");r.querySelector('[data-ok="1"]').classList.add("ok");const f=r.querySelector(".fb");f.style.display="block";f.className="fb "+(ok?"ok":"no");$("us").textContent=`${sc} / ${done}`}))}
+/* ===== tasks: unit.tasks (new format) or adapter from unit.q ===== */
+function autoFlips(u){const out=[];u.items.forEach(it=>{out.push({id:it.id+"-ua",level:1,ui:"flip",prompt:it.ua,answer:it.en,note:it.def,items:[it.id],unit:u.u,auto:1});out.push({id:it.id+"-def",level:1,ui:"flip",prompt:it.def,answer:it.en,note:it.ua,items:[it.id],unit:u.u,auto:1})});return out}
+function hintsFor(it,a){const fl=String(a).split(" ").map(w=>w[0]+"…").join(" ");return[it?("🇺🇦 "+it.ua):"",`Починається так: ${fl}`].filter(Boolean)}
+function adapt(u){const q=u.q||{},t=[];const it=id=>ITEM[id]||{};
+ (q.understand||[]).forEach((x,k)=>t.push({id:`${u.u}-un${k}`,level:2,ui:"single",prompt:x.q,items:[x.i],options:x.o.map((o,j)=>({t:o,ok:j===x.a,why:j===x.a?x.why:""}))}));
+ (q.apply||[]).forEach((x,k)=>t.push({id:`${u.u}-ap${k}`,level:3,ui:"type",prompt:x.s,items:[x.i],accept:[x.a],hints:hintsFor(it(x.i),x.a),why:`${it(x.i).en} — ${it(x.i).ua}`}));
+ (q.analyse||[]).forEach((x,k)=>t.push(x.t==="fix"?{id:`${u.u}-fx${k}`,level:4,ui:"type",prompt:"Знайди й виправ помилку: "+x.s,items:[x.i],accept:[x.a],hints:[x.why?("Підказка: "+x.why):"",...hintsFor(it(x.i),it(x.i).en||"")].filter(Boolean).slice(0,2),why:x.why||""}:
+  {id:`${u.u}-rp${k}`,level:4,ui:"type",prompt:"Заміни виділене фразою з юніту: "+x.s,items:[x.i],accept:[x.a],hints:hintsFor(it(x.i),x.a),why:`${it(x.i).en} — ${it(x.i).ua}`}));
+ const CL=["Я відповіла на питання й пояснила чому","Я використала всі фрази з чипів","Я перевірила прийменники й форми дієслів"];
+ (q.evaluate||[]).forEach((x,k)=>t.push({id:`${u.u}-ev${k}`,level:5,ui:"open",prompt:x.q,items:x.i,use:x.i.map(i=>it(i).en),checklist:CL,model:x.m}));
+ (q.create||[]).forEach((x,k)=>t.push({id:`${u.u}-cr${k}`,level:6,ui:"open",prompt:x.task,items:x.i,use:x.i.map(i=>it(i).en),checklist:["Я виконала завдання повністю","Я використала всі фрази з чипів","Я перечитала текст і виправила помилки"],model:x.m}));
+ return t}
+const TASKS={};UNITS.forEach(u=>{TASKS[u.u]=[...autoFlips(u),...((u.tasks&&u.tasks.length?u.tasks:adapt(u)).map(x=>Object.assign({unit:u.u},x)))]});
 
-/* 3 APPLY */
-function app(){const qs=U.q.apply.filter(x=>inPart(x.i));if(!qs.length){$("main").innerHTML='<p class="how">No sentences for this part.</p>';return}
- const [e,...rest]=qs;
- $("main").innerHTML=`<p class="how">Read the sentence aloud and write the missing word(s). Then click “Check”.</p>
- <div class="ex0"><b class="z">0</b>${esc(e.s).replace("___",`<span class="ans">${esc(e.a)}</span>`)}</div>`+
- rest.map((x,n)=>`<div class="row"><span class="n">${n+1}</span>${esc(x.s).replace("___",`<input class="g" data-a="${esc(x.a)}">`)}<div class="fb"></div></div>`).join("")+
- `<button class="btn" onclick="chkApp()">Check</button><button class="btn l" onclick="showApp()">Show answers</button><span class="stat" id="as"></span>`}
-function chkApp(){let sc=0,n=0;document.querySelectorAll("#main input.g").forEach(i=>{n++;const ok=norm(i.value)===norm(i.dataset.a);if(ok)sc++;i.className="g "+(i.value?(ok?"ok":"no"):"");const f=i.parentNode.querySelector(".fb");f.textContent=i.value&&!ok?"✗ Try again":ok?"✓":"";f.className="fb "+(ok?"ok":"no")});$("as").textContent=`${sc} / ${n}`}
-function showApp(){document.querySelectorAll("#main input.g").forEach(i=>{const f=i.parentNode.querySelector(".fb");f.innerHTML="→ <b>"+esc(i.dataset.a)+"</b>";f.className="fb ok"})}
+/* ===== session building ===== */
+function pool(f){const us=f.units.length?f.units:[UNITS[0].u];let p=us.flatMap(u=>TASKS[u]||[]);
+ if(f.part)p=p.filter(t=>t.items.some(i=>ITEM[i]&&ITEM[i].p===f.part));
+ if(f.type==="phr")p=p.filter(t=>t.items.some(i=>ITEM[i]&&ITEM[i].k!=="w"));if(f.type==="w")p=p.filter(t=>t.items.some(i=>ITEM[i]&&ITEM[i].k==="w"));
+ if(f.lvl!=="mix")p=p.filter(t=>t.level===+f.lvl);return p}
+function pickMix(p,n){const by={};p.forEach(t=>(by[t.level]=by[t.level]||[]).push(t));Object.keys(by).forEach(k=>{by[k]=shuf(by[k]);if(k==="1"){const seen=new Set();by[k]=by[k].filter(t=>{const i=t.items[0];if(seen.has(i))return false;seen.add(i);return true})}});
+ const out=[];let lv=Object.keys(by).map(Number).sort();while(out.length<n&&lv.some(l=>by[l].length)){for(const l of lv){if(by[l].length&&out.length<n)out.push(by[l].shift())}}return out.sort((a,b)=>a.level-b.level)}
+function buildSession(f,n){const p=pool(f);return f.lvl==="mix"?pickMix(p,n):shuf(p).slice(0,n)}
+function reviewSession(n){const q=new Set(queue());let p=[];UNITS.forEach(u=>TASKS[u.u].forEach(t=>{if(t.items.some(i=>q.has(i))&&t.ui!=="open")p.push(t)}));return pickMix(p,n)}
 
-/* 4 ANALYSE */
-function ana(){const qs=U.q.analyse.filter(x=>inPart(x.i));if(!qs.length){$("main").innerHTML='<p class="how">No sentences for this part.</p>';return}
- const rep=qs.filter(x=>x.t==="replace"),fix=qs.filter(x=>x.t==="fix");
- const block=(arr,title,how,isFix)=>{if(!arr.length)return"";const [e,...rest]=arr;return `<h3 style="font-weight:600;color:#155e6b;margin:16px 0 4px">${title}</h3><p class="how">${how}</p>
-  <div class="ex0"><b class="z">0</b>${ital(e.s)} → <span class="ans">${esc(e.a)}</span>${e.why?` <span style="color:#55585c">(${esc(e.why)})</span>`:""}</div>`+
-  rest.map((x,n)=>`<div class="row"><span class="n">${n+1}</span>${ital(x.s)}<input class="g${isFix?" wide":""}" data-a="${esc(x.a)}" data-why="${esc(x.why||"")}" placeholder="${isFix?"Write the correct sentence":"New word / phrase"}"><div class="fb"></div></div>`).join("")};
- $("main").innerHTML=block(rep,"A · Replace it","Replace the words in <em class=\"it\">yellow</em> with a word or phrase from the unit.",false)+block(fix,"B · Be the teacher","Each sentence has ONE mistake. Write the correct sentence.",true)+
- `<button class="btn" onclick="chkAna()">Check</button><button class="btn l" onclick="showAna()">Show answers</button><span class="stat" id="ns"></span>`}
-function chkAna(){let sc=0,n=0;document.querySelectorAll("#main input.g").forEach(i=>{n++;const ok=norm(i.value)===norm(i.dataset.a);if(ok)sc++;i.classList.remove("ok","no");if(i.value)i.classList.add(ok?"ok":"no");const f=i.parentNode.querySelector(".fb");f.textContent=!i.value?"":ok?"✓"+(i.dataset.why?" — "+i.dataset.why:""):"✗ Not quite — check the collocation / preposition";f.className="fb "+(ok?"ok":"no")});$("ns").textContent=`${sc} / ${n}`}
-function showAna(){document.querySelectorAll("#main input.g").forEach(i=>{const f=i.parentNode.querySelector(".fb");f.innerHTML="→ <b>"+esc(i.dataset.a)+"</b>"+(i.dataset.why?" — "+esc(i.dataset.why):"");f.className="fb ok"})}
+/* ===== screens ===== */
+let S=null;
+function bar(btns){const b=$("#bar"),i=$("#barIn");if(!btns||!btns.length){b.hidden=true;i.innerHTML="";return}b.hidden=false;i.innerHTML="";btns.forEach(([t,fn,cls,dis])=>{const x=document.createElement("button");x.className="btn "+(cls||"");x.textContent=t;x.disabled=!!dis;x.onclick=fn;i.appendChild(x)})}
+function foot(){return `<footer>Vocabulary: Outcomes 3e Upper-Intermediate. Valentyna Hordiienko · Middle Learning Architect</footer>`}
+function unitDots(u){const its=u.items;const avg=its.reduce((s,i)=>s+mast(i.id),0)/its.length;const f=Math.round(avg);return `<span class="dots">${[0,1,2].map(k=>`<i class="${k<f?"f":""}"></i>`).join("")}</span>`}
+function itemDots(id){const m=mast(id);return `<span class="dots">${[0,1,2].map(k=>`<i class="${k<m?"f":""}"></i>`).join("")}</span>`}
 
-/* 5 EVALUATE */
-function eva(){const qs=U.q.evaluate.filter(x=>x.i.some(inPart));if(!qs.length){$("main").innerHTML='<p class="how">No questions for this part.</p>';return}
- const [e,...rest]=qs;
- $("main").innerHTML=`<p class="how">Answer each question <b>aloud</b> for about 1 minute. Use the phrase(s) in blue and give a reason. Then compare with the model answer.</p>
- <div class="ex0"><b class="z">0</b>${esc(e.q)}<br><span class="ans">${esc(e.m)}</span></div>`+
- rest.map((x,n)=>`<div class="row"><span class="n">${n+1}</span><span class="q">${esc(x.q)}</span><div class="chips">${x.i.map(id=>`<span>${esc(item(id).en)}</span>`).join("")}</div>
- <textarea placeholder="Notes (optional)"></textarea><button class="btn l" onclick="this.nextElementSibling.classList.toggle('on')">Model answer</button><div class="model">${esc(x.m)}</div></div>`).join("")}
+function home(){S=null;const q=queue().length;const T=ST.role==="teacher";
+ app.innerHTML=`<div class="top"><a class="back" href="../../index.html">← Мої уроки</a><div class="seg"><button data-r="student" class="${T?"":"on"}">Студент</button><button data-r="teacher" class="${T?"on":""}">Викладач</button></div></div>
+ <h1>Тренажер лексики</h1><div class="mut sm">Outcomes Upper-Intermediate · ${UNITS.length} юнітів · ${Object.keys(ITEM).length} чанків</div>
+ <div class="hero"><div class="n">${q}</div><div>${q===1?"чанк":"чанків"} на повтор</div><button class="btn w" id="rev" style="margin-top:10px" ${q?"":"disabled"}>Повторити · 5 хв</button>${q?"":`<div class="sm mut" style="margin-top:6px">Почни з будь-якого юніту — слова, які ще не засвоєні, з'являться тут.</div>`}</div>
+ ${T?teacherPanel():""}
+ <h2>Юніти</h2><div class="list">${UNITS.map(u=>`<button class="li" data-u="${u.u}"><span class="t"><b>Unit ${u.u} · ${esc(u.title)}</b><span class="sm mut">${u.items.length} чанків</span></span>${unitDots(u)}</button>`).join("")}</div>
+ <div class="row2"><button class="btn l" id="dict">📖 Словник</button><button class="btn l" id="les">🖥 Режим уроку</button></div>${foot()}`;
+ bar(null);
+ app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ST.role=b.dataset.r;save();home()});
+ $("#rev").onclick=()=>start(reviewSession(10),"Повтор");
+ app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const f=T?Object.assign({},ST.f,{units:[+b.dataset.u]}):{units:[+b.dataset.u],part:"",lvl:"mix",type:"all"};if(T){ST.f.units=[+b.dataset.u];save()}start(buildSession(f,10),"Unit "+b.dataset.u,f)});
+ $("#dict").onclick=dict;$("#les").onclick=()=>lessonMode();
+ if(T)bindTeacher()}
+function teacherPanel(){const f=ST.f;const us=new Set(f.units);const parts=[...new Set(UNITS.filter(u=>!us.size||us.has(u.u)).flatMap(u=>Object.keys(u.parts)))].sort();
+ return `<div class="filters"><b>Налаштування сесії</b>
+ <label>Юніти (можна кілька)</label><div class="chips">${UNITS.map(u=>`<button class="chip ${us.has(u.u)?"on":""}" data-fu="${u.u}">${u.u}</button>`).join("")}</div>
+ <label>Частина</label><div class="chips"><button class="chip ${f.part?"":"on"}" data-fp="">усі</button>${parts.map(p=>`<button class="chip ${f.part===p?"on":""}" data-fp="${p}">${p}</button>`).join("")}</div>
+ <label>Рівень</label><div class="chips"><button class="chip ${f.lvl==="mix"?"on":""}" data-fl="mix">Мікс</button>${LV.map((l,i)=>`<button class="chip ${f.lvl==i+1?"on":""}" data-fl="${i+1}">${i+1} ${l}</button>`).join("")}</div>
+ <label>Тип</label><div class="chips">${[["all","усе"],["phr","колокації і фрази"],["w","слова"]].map(([k,t])=>`<button class="chip ${f.type===k?"on":""}" data-ft="${k}">${t}</button>`).join("")}</div>
+ <label>Карток у сесії</label><div class="chips">${[5,10,15,20].map(n=>`<button class="chip ${(ST.n||10)===n?"on":""}" data-fn="${n}">${n}</button>`).join("")}</div>
+ <div class="sm mut" style="margin:8px 0">Доступно карток: ${pool(Object.assign({},f,{units:f.units.length?f.units:[UNITS[0].u]})).length}</div>
+ <button class="btn w" id="tgo">Почати сесію</button></div>`}
+function bindTeacher(){const f=ST.f,re=()=>{save();home()};
+ app.querySelectorAll("[data-fu]").forEach(b=>b.onclick=()=>{const u=+b.dataset.fu;f.units=f.units.includes(u)?f.units.filter(x=>x!==u):[...f.units,u];f.part="";re()});
+ app.querySelectorAll("[data-fp]").forEach(b=>b.onclick=()=>{f.part=b.dataset.fp;re()});
+ app.querySelectorAll("[data-fl]").forEach(b=>b.onclick=()=>{f.lvl=b.dataset.fl;re()});
+ app.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{f.type=b.dataset.ft;re()});
+ app.querySelectorAll("[data-fn]").forEach(b=>b.onclick=()=>{ST.n=+b.dataset.fn;re()});
+ $("#tgo").onclick=()=>{const ff=Object.assign({},f,{units:f.units.length?f.units:[UNITS[0].u]});start(buildSession(ff,ST.n||10),"Сесія",ff)}}
 
-/* 6 CREATE */
-function cre(){const qs=U.q.create.filter(x=>x.i.some(inPart));if(!qs.length){$("main").innerHTML='<p class="how">No tasks for this part.</p>';return}
- $("main").innerHTML=`<p class="how">Use <b>all</b> the phrases in blue. Speak first, then write. The counter shows which phrases you used.</p>
- <div class="ex0"><b class="z">0</b>Example: open “Model” under task 1 to see what a good answer looks like — then write your own, different story.</div>`+
- qs.map((x,n)=>`<div class="row"><span class="n">${n+1}</span><span class="q">${esc(x.task)}</span><div class="chips">${x.i.map(id=>`<span data-k="${esc(item(id).en)}">${esc(item(id).en)}</span>`).join("")}</div>
- <textarea oninput="cnt(this)" placeholder="Write here…"></textarea><div class="fb ok"></div><button class="btn l" onclick="this.nextElementSibling.classList.toggle('on')">Model</button><div class="model">${esc(x.m)}</div></div>`).join("")}
-function key(p){return p.toLowerCase().replace(/\b(something|sb|sth|a|an|the|be|my)\b/g," ").replace(/[()/]/g," ").split(/\s+/).filter(w=>w.length>2)}
-function cnt(t){const v=t.value.toLowerCase();const chips=[...t.parentNode.querySelectorAll(".chips span")];let u=0;chips.forEach(c=>{const ws=key(c.dataset.k);const ok=ws.length&&ws.every(w=>v.includes(w.slice(0,Math.max(3,w.length-2))));c.style.background=ok?"#d9f2e2":"";c.style.color=ok?"#1e6b3d":"";if(ok)u++});
- t.nextElementSibling.textContent=`${u} / ${chips.length} phrases used`+(u===chips.length?" ✓ Great!":"")}
-setUnit();
+/* ===== session ===== */
+function start(cards,title,f){if(!cards.length){alert("Немає карток для цих налаштувань.");return}S={cards,i:0,title,f,res:[],newIds:new Set(),touched:new Set()};card()}
+function stepsHtml(lv){const lvls=new Set(S.cards.map(c=>c.level));return `<div class="steps">${LV.map((l,i)=>`<span class="${i+1===lv?"c":(lvls.has(i+1)&&i+1<lv?"d":"")}"></span>`).join("")}</div><div class="steps-l">${LV.map(l=>`<span>${l}</span>`).join("")}</div>`}
+function card(){const c=S.cards[S.i];window.scrollTo(0,0);
+ app.innerHTML=`<div class="top"><button class="back" id="x">✕ Вийти</button><span class="mut sm" style="margin-left:auto">${esc(S.title)}</span></div>${stepsHtml(c.level)}
+ <div class="meta"><span><b style="color:var(--a)">${c.level} · ${LV[c.level-1]}</b></span><span>${S.i+1} з ${S.cards.length}</span></div><div class="card" id="cd"></div><div id="fb"></div>`;
+ $("#x").onclick=()=>{if(confirm("Вийти з сесії?"))home()};
+ (R[c.ui]||R.flip)(c,$("#cd"),done)}
+function done(ok,hint,fbHtml){const c=S.cards[S.i];S.res.push(ok);
+ c.items.forEach(id=>{if(!ITEM[id])return;if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1}S.touched.add(id);ST.m[id]=Math.max(0,Math.min(3,mast(id)+(ok&&!hint?1:ok?0:-1)))});save();
+ const fb=$("#fb");fb.innerHTML=fbHtml||(ok?`<div class="fb ok">✓ Правильно${hint?" (з підказкою)":""}</div>`:"");
+ bar([[S.i+1<S.cards.length?"Далі →":"Підсумок",next]])}
+function next(){S.i++;if(S.i<S.cards.length)card();else summary()}
+function wrongFb(correct,why,user){const strike=why&&/так не кажуть/i.test(why)&&user?`<div><s>${esc(user)}</s></div>`:"";return `<div class="fb no">✗ Правильно: <b>${rich(correct)}</b> ${spk(correct)}${strike}${why?`<div style="margin-top:6px">${rich(why)}</div>`:""}</div>`}
+
+/* ===== components ===== */
+const R={};
+R.flip=(c,el,fin)=>{el.innerHTML=`<div class="sm mut">${c.auto?(c.id.endsWith("-ua")?"Як це англійською?":"Яка це фраза?"):"Скажи вголос, потім перевір"}</div><div class="prompt big">${rich(c.prompt)}</div><div class="ans" id="an" hidden><div class="big" style="color:var(--a)">${rich(c.answer)} ${spk(c.answer)}</div>${c.note?`<div class="mut">${rich(c.note)}</div>`:""}</div>`;
+ bar([["Показати",()=>{$("#an").hidden=false;speak(c.answer);bar([["✗ Ще раз",()=>{S.cards.push(Object.assign({},c));fin(false,false,`<div class="fb no">Повернемо цю картку в кінці сесії.</div>`)},"r"],["✓ Знаю",()=>fin(true,false),"g"]])}]])};
+R.type=(c,el,fin)=>{let h=0;el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи відповідь"><div id="hs" class="sm" style="margin-top:8px"></div>`;
+ const inp=$("#ti");setTimeout(()=>inp.focus(),50);
+ const check=()=>{const v=inp.value;if(!v.trim())return;const ok=(c.accept||[]).some(a=>norm(a)===norm(v));inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--no)";
+  fin(ok,h>0,ok?`<div class="fb ok">✓ Правильно${h?" (з підказкою)":""} ${spk(c.accept[0])}${c.why?`<div class="sm" style="margin-top:4px">${rich(c.why)}</div>`:""}</div>`:wrongFb(c.accept[0],c.why,v))};
+ inp.onkeydown=e=>{if(e.key==="Enter")check()};
+ const hints=c.hints||[];bar([[`💡 Підказка${hints.length?` (${hints.length})`:""}`,function(){if(h<hints.length){$("#hs").innerHTML+=`<div>💡 ${rich(hints[h])}</div>`;h++}if(h>=hints.length)this.disabled=true},"l",!hints.length],["Перевірити",check]])};
+R.single=(c,el,fin)=>{const o=shuf(c.options);el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div>${o.map((x,k)=>`<button class="opt" data-k="${k}">${rich(x.t)}</button>`).join("")}`;bar(null);
+ el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const x=o[+b.dataset.k];const good=o.find(z=>z.ok);
+  el.querySelectorAll(".opt").forEach((bb,k)=>{if(o[k].ok)bb.classList.add("ok")});if(!x.ok){b.classList.add("no");if(x.why)b.insertAdjacentHTML("beforeend",`<span class="why">${rich(x.why)}</span>`)}
+  fin(x.ok,false,x.ok?`<div class="fb ok">✓ Правильно${x.why?`<div class="sm" style="margin-top:4px">${rich(x.why)}</div>`:""}</div>`:wrongFb(good.t,good.why,/так не кажуть/i.test(x.why||"")?x.t:""))})};
+R.multi=(c,el,fin)=>{const o=shuf(c.options);el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><div class="sm mut">Познач усі правильні варіанти</div>${o.map((x,k)=>`<button class="opt" data-k="${k}">${rich(x.t)}</button>`).join("")}`;
+ el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(!el.dataset.done)b.classList.toggle("sel")});
+ bar([["Перевірити",()=>{el.dataset.done=1;let ok=true;el.querySelectorAll(".opt").forEach((b,k)=>{const x=o[k],s=b.classList.contains("sel");b.classList.remove("sel");
+  if(s&&x.ok)b.classList.add("ok");else if(s&&!x.ok){ok=false;b.classList.add("no");if(x.why)b.insertAdjacentHTML("beforeend",`<span class="why">${rich(x.why)}</span>`)}else if(!s&&x.ok){ok=false;b.classList.add("miss");b.insertAdjacentHTML("beforeend",`<span class="why">ти пропустила${x.why?" · "+rich(x.why):""}</span>`)}});
+  fin(ok,false,ok?"":`<div class="fb no">Не все правильно — подивись позначки вище.</div>`)}]])};
+R.grid=(c,el,fin)=>{const okS=new Set(c.ok);el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><div class="sm mut">Познач усі можливі поєднання</div><div style="overflow-x:auto"><table class="grid"><tr><th></th>${c.cols.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${c.rows.map(r=>`<tr><td>${esc(r)}</td>${c.cols.map(x=>`<td><button class="cell" data-k="${esc(r+"|"+x)}"></button></td>`).join("")}</tr>`).join("")}</table></div>`;
+ el.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{if(!el.dataset.done){b.classList.toggle("sel");b.textContent=b.classList.contains("sel")?"✓":""}});
+ bar([["Перевірити",()=>{el.dataset.done=1;let ok=true;el.querySelectorAll(".cell").forEach(b=>{const s=b.classList.contains("sel"),g=okS.has(b.dataset.k);b.classList.remove("sel");if(s&&g)b.classList.add("ok");else if(s&&!g){ok=false;b.classList.add("no")}else if(!s&&g){ok=false;b.classList.add("miss");b.textContent="•"}});
+  fin(ok,false,ok?"":`<div class="fb no">Зелене — правильно, червоне — так не поєднується, пунктир — ти пропустила.${c.why?`<div style="margin-top:4px">${rich(c.why)}</div>`:""}</div>`)}]])};
+R.build=(c,el,fin)=>{const tiles=shuf(c.tiles.map((t,k)=>({t,k})));let seq=[];
+ const draw=()=>{el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><div class="built">${seq.length?seq.map((x,j)=>`<button class="tile" data-j="${j}">${esc(x.t)}</button>`).join(""):'<span class="mut sm">Тапай плитки по черзі…</span>'}</div><div class="tiles">${tiles.map(x=>`<button class="tile ${seq.includes(x)?"used":""}" data-k="${x.k}">${esc(x.t)}</button>`).join("")}</div>`;
+  el.querySelectorAll(".tiles .tile").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;const x=tiles.find(y=>y.k==b.dataset.k);if(!seq.includes(x)){seq.push(x);draw()}});
+  el.querySelectorAll(".built .tile").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;seq.splice(+b.dataset.j,1);draw()})};draw();
+ bar([["Очистити",()=>{if(!el.dataset.done){seq=[];draw()}},"l"],["Перевірити",()=>{const v=seq.map(x=>x.t).join(" ");if(!v)return;el.dataset.done=1;const ok=norm(v)===norm(c.answer);fin(ok,false,ok?`<div class="fb ok">✓ ${rich(c.answer)} ${spk(c.answer)}</div>`:wrongFb(c.answer,c.why,v))}]])};
+R.pairs=(c,el,fin)=>{const L=c.pairs.map((p,k)=>({t:p[0],k})),Rr=shuf(c.pairs.map((p,k)=>({t:p[1],k})));let sel=null,err=0,done=new Set();
+ el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><div class="cols"><div>${L.map(x=>`<button class="pp" data-l="${x.k}">${rich(x.t)}</button>`).join("")}</div><div>${Rr.map(x=>`<button class="pp" data-r="${x.k}">${rich(x.t)}</button>`).join("")}</div></div>`;bar(null);
+ el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(done.has(+b.dataset.l))return;el.querySelectorAll("[data-l]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.l});
+ el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(sel===null||done.has(+b.dataset.r))return;const lb=el.querySelector(`[data-l="${sel}"]`);
+  if(+b.dataset.r===sel){done.add(sel);lb.className="pp done";b.className="pp done";sel=null;if(done.size===L.length)fin(err===0,false,err?`<div class="fb no">Готово, але було помилок: ${err}.</div>`:"")}
+  else{err++;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),600)}})};
+R.sort=(c,el,fin)=>{const cards=shuf(c.cards.map((x,k)=>Object.assign({k},x)));const put={};let sel=null;
+ const draw=()=>{el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><div class="tiles">${cards.filter(x=>put[x.k]===undefined).map(x=>`<button class="tile ${sel===x.k?"sel":""}" data-c="${x.k}" style="${sel===x.k?"border-color:var(--a);background:var(--a2)":""}">${esc(x.t)}</button>`).join("")||'<span class="mut sm">Усі картки розкладено</span>'}</div>
+  ${c.buckets.map((b,bi)=>`<div class="bk ${sel!==null?"tgt":""}" data-b="${bi}"><h4>${esc(b)}</h4><div class="tiles" style="margin:0">${cards.filter(x=>put[x.k]===bi).map(x=>`<button class="tile" data-back="${x.k}" ${el.dataset.done?`style="border-color:${x.b===bi?"var(--ok)":"var(--no)"};background:${x.b===bi?"var(--okb)":"var(--nob)"}"`:""}>${esc(x.t)}</button>`).join("")}</div></div>`).join("")}`;
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{sel=+b.dataset.c;draw()});
+  el.querySelectorAll("[data-b]").forEach(b=>b.onclick=e=>{if(el.dataset.done||sel===null||e.target.closest("[data-back]"))return;put[sel]=+b.dataset.b;sel=null;draw()});
+  el.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;delete put[+b.dataset.back];draw()})};draw();
+ bar([["Перевірити",()=>{if(Object.keys(put).length<cards.length){alert("Розклади всі картки.");return}el.dataset.done=1;draw();const ok=cards.every(x=>put[x.k]===x.b);
+  fin(ok,false,ok?"":`<div class="fb no">Червоні картки — не в тому кошику. Правильно: ${cards.filter(x=>put[x.k]!==x.b).map(x=>`<b>${esc(x.t)}</b> → ${esc(c.buckets[x.b])}`).join("; ")}</div>`)}]])};
+R.mark=(c,el,fin)=>{const toks=c.text.split(/\s+/).filter(Boolean);const clean=w=>norm(w).replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,"");
+ el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><div class="card" style="font-size:19px;line-height:2">${toks.map((t,j)=>`<span class="mk" data-j="${j}">${esc(t)}</span>`).join(" ")}</div>`;
+ el.querySelectorAll(".mk").forEach(b=>b.onclick=()=>{if(!el.dataset.done)b.classList.toggle("sel")});
+ const locate=ph=>{const w=String(ph).split(/\s+/).map(clean);for(let j=0;j+w.length<=toks.length;j++){if(w.every((x,q)=>clean(toks[j+q])===x))return w.map((_,q)=>j+q)}return[]};
+ bar([["Перевірити",()=>{el.dataset.done=1;const sel=new Set([...el.querySelectorAll(".mk.sel")].map(b=>+b.dataset.j));const T=c.mode==="errors"?c.targets.map(t=>({ph:t.wrong,t})):c.targets.map(t=>({ph:t}));
+  const tgtIdx=new Set();let found=0;const fbs=[];T.forEach(o=>{const idx=locate(o.ph);idx.forEach(j=>tgtIdx.add(j));const f=idx.length&&idx.every(j=>sel.has(j));if(f)found++;
+   if(c.mode==="errors")fbs.push(`${f?"✓":"✗ ти пропустила:"} <s>${esc(o.t.wrong)}</s> → <b>${esc(o.t.fix)}</b>${o.t.why?` — ${rich(o.t.why)}`:""}`);else fbs.push(`${f?"✓":"✗ ти пропустила:"} <span class="pill">${esc(o.ph)}</span> ${spk(o.ph)}`)});
+  el.querySelectorAll(".mk").forEach(b=>{const j=+b.dataset.j,s=sel.has(j),g=tgtIdx.has(j);b.classList.remove("sel");if(s&&g)b.classList.add("ok");else if(s&&!g)b.classList.add("no");else if(!s&&g)b.classList.add("miss")});
+  const extra=[...sel].some(j=>!tgtIdx.has(j));const ok=found===T.length&&!extra;
+  fin(ok,false,`<div class="fb ${ok?"ok":"no"}">${ok?"✓ Усе знайдено!<br>":""}${fbs.join("<br>")}${extra?"<br>Червоним — зайві виділення.":""}</div>`)}]])};
+R.open=(c,el,fin)=>{const use=c.use||[];el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div>${use.length?`<div class="chips" id="uc">${use.map(u=>`<span class="chip" data-u="${esc(u)}">${esc(u)} ${spk(u)}</span>`).join("")}</div>`:""}<textarea id="ta" placeholder="Спочатку скажи вголос, потім запиши…" style="margin-top:10px"></textarea><div class="sm mut" id="uct"></div>`;
+ const key=p=>p.toLowerCase().replace(/\b(something|someone|sb|sth|a|an|the|be|my|your)\b/g," ").replace(/[()/…]/g," ").split(/\s+/).filter(w=>w.length>2);
+ const ta=$("#ta");const cnt=()=>{const v=ta.value.toLowerCase();let n=0;el.querySelectorAll("#uc .chip").forEach(ch=>{const ws=key(ch.dataset.u);const ok=ws.length&&ws.every(w=>v.includes(w.slice(0,Math.max(3,w.length-2))));ch.classList.toggle("on",!!ok);if(ok)n++});$("#uct").textContent=use.length?`Використано ${n} з ${use.length}`:"";return n};ta.oninput=cnt;cnt();
+ bar([["Готово",()=>{const n=cnt();ta.disabled=true;const all=n===use.length;
+  $("#fb").innerHTML=`<div class="card ck"><b>Перевір себе</b>${(c.checklist||[]).map(x=>`<label><input type="checkbox"> ${rich(x)}</label>`).join("")}</div><div class="fb ok"><b>Зразок:</b> ${rich(c.model||"")} ${c.model?spk(c.model):""}</div>`;
+  bar([["Ще попрацюю",()=>{ta.disabled=false;bar([["Готово",()=>R.open(c,el,fin)]])},"l"],["Далі →",()=>{done(all,!all,"");next()}]])}]])};
+
+/* ===== summary ===== */
+function summary(){const ok=S.res.filter(Boolean).length,tot=S.res.length;const rev=[...S.touched].filter(id=>mast(id)<2);const nw=[...S.newIds];
+ app.innerHTML=`<h1>Підсумок</h1><div class="hero"><div class="n">${ok} з ${tot}</div><div>правильно</div></div>
+ ${nw.length?`<h2>Нові чанки (${nw.length})</h2><div class="list">${nw.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${spk(ITEM[id].en)}</div>`).join("")}</div>`:""}
+ ${rev.length?`<h2>На повтор (${rev.length})</h2><div class="list">${rev.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${itemDots(id)}${spk(ITEM[id].en)}</div>`).join("")}</div>`:`<p class="mut">Усі чанки цієї сесії засвоєні 🎉</p>`}${foot()}`;
+ const f=S.f;bar([["Ще 5",()=>start(f?buildSession(f,5):reviewSession(5),S.title,f),"l"],["Готово",home]])}
+
+/* ===== dictionary ===== */
+function dict(){let q="",u="",k="";
+ app.innerHTML=`<div class="top"><button class="back" id="bk">← Назад</button></div><h1>Словник</h1>
+ <input type="search" id="dq" placeholder="Пошук англійською або українською">
+ <div class="row2"><select id="du"><option value="">Усі юніти</option>${UNITS.map(x=>`<option value="${x.u}">Unit ${x.u} · ${esc(x.title)}</option>`).join("")}</select>
+ <select id="dk"><option value="">Усі типи</option>${Object.entries(KT).map(([a,b])=>`<option value="${a}">${b}</option>`).join("")}</select></div>
+ <div class="sm mut" id="dc"></div><div class="list dict" id="dl"></div>${foot()}`;bar(null);
+ const draw=()=>{const nq=q.toLowerCase();const its=Object.values(ITEM).filter(it=>(!u||it.unit==u)&&(!k||it.k===k)&&(!nq||it.en.toLowerCase().includes(nq)||it.ua.toLowerCase().includes(nq)));
+  $("#dc").textContent=its.length+" чанків";$("#dl").innerHTML=its.slice(0,300).map(it=>`<div class="li"><span class="t"><b>${esc(it.en)}</b><span class="sm">${esc(it.ua)}</span><br><span class="sm mut">${esc(it.def)} · U${it.unit}${it.p} · ${KT[it.k]||""}</span></span>${itemDots(it.id)}${spk(it.en)}</div>`).join("")+(its.length>300?`<div class="li mut sm">…уточни пошук, щоб побачити решту</div>`:"")};
+ $("#dq").oninput=e=>{q=e.target.value;draw()};$("#du").onchange=e=>{u=e.target.value;draw()};$("#dk").onchange=e=>{k=e.target.value;draw()};$("#bk").onclick=home;draw()}
+
+/* ===== lesson mode (projector) ===== */
+function answerText(c){switch(c.ui){case"flip":return c.answer;case"type":return c.accept[0];case"single":case"multi":return c.options.filter(o=>o.ok).map(o=>o.t).join(" · ");case"grid":return c.ok.join(" · ");case"build":return c.answer;
+ case"pairs":return c.pairs.map(p=>p[0]+" — "+p[1]).join("<br>");case"sort":return c.cards.map(x=>x.t+" → "+c.buckets[x.b]).join("<br>");case"mark":return c.mode==="errors"?c.targets.map(t=>t.wrong+" → "+t.fix).join("<br>"):c.targets.join(" · ");case"open":return c.model;default:return""}}
+function lessonMode(){const f=Object.assign({},ST.f,{units:ST.f.units.length?ST.f.units:[UNITS[0].u]});let cards=f.lvl==="mix"?pickMix(pool(f),40):shuf(pool(f)).slice(0,40);let i=0;
+ if(!cards.length){alert("Немає карток для цих налаштувань.");return}
+ const draw=()=>{const c=cards[i];let body=`<div class="prompt">${rich(c.prompt)}</div>`;
+  if(c.ui==="single"||c.ui==="multi")body+=c.options.map((o,k)=>`<div class="opt">${String.fromCharCode(65+k)}. ${rich(o.t)}</div>`).join("");
+  if(c.ui==="pairs")body+=`<div class="cols"><div>${c.pairs.map(p=>`<div class="pp">${rich(p[0])}</div>`).join("")}</div><div>${shuf(c.pairs).map(p=>`<div class="pp">${rich(p[1])}</div>`).join("")}</div></div>`;
+  if(c.ui==="build")body+=`<div class="tiles">${shuf(c.tiles).map(t=>`<span class="tile">${esc(t)}</span>`).join("")}</div>`;
+  if(c.ui==="sort")body+=`<div class="tiles">${c.cards.map(x=>`<span class="tile">${esc(x.t)}</span>`).join("")}</div><div class="mut">${c.buckets.map(esc).join(" · ")}</div>`;
+  if(c.ui==="mark")body+=`<div class="card">${esc(c.text)}</div>`;
+  if(c.ui==="grid")body+=`<div class="mut">${c.rows.map(esc).join(" · ")} × ${c.cols.map(esc).join(" · ")}</div>`;
+  if(c.ui==="open"&&c.use)body+=`<div class="chips">${c.use.map(u=>`<span class="chip">${esc(u)}</span>`).join("")}</div>`;
+  app.innerHTML=`<div class="lesson"><div class="top"><button class="back" id="bk">✕ Вийти</button><span class="mut" style="margin-left:auto">${c.level} · ${LV[c.level-1]} · ${i+1} / ${cards.length}</span></div>${body}<div class="ans" id="an" hidden>${rich(answerText(c))} ${c.ui==="flip"||c.ui==="type"?spk(answerText(c)):""}${c.note?`<div class="mut" style="font-size:22px">${rich(c.note)}</div>`:""}${c.why?`<div class="mut" style="font-size:22px">${rich(c.why)}</div>`:""}</div></div>`;
+  $("#bk").onclick=home;bar([["←",()=>{if(i>0){i--;draw()}},"l",i===0],["Відкрити відповідь",()=>{$("#an").hidden=false}],["→",()=>{if(i<cards.length-1){i++;draw()}},"l",i===cards.length-1]])};draw()}
+
+home();
 </script></body></html>
