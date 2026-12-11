@@ -30,10 +30,17 @@ const ALL=G.flatMap(g=>g[1]);
 const RX=ALL.map(w=>{let t=w.toLowerCase().replace(/[…().!?’',]/g,' ').split(/\s+/).filter(x=>x&&!STOP.includes(x));if(!t.length)return null;
  return new RegExp('\\b'+t.map(x=>IRR[x]||(x.length>4?x.slice(0,x.length-2)+'\\w*':x+'\\w*')).join("(?:\\s+[\\w']+){0,3}?\\s+"),'i')});
 function scan(txt){const v=(txt||'').toLowerCase().replace(/[’]/g,"'");let n=0;ALL.forEach((w,i)=>{if(RX[i]&&RX[i].test(v)&&!S[w]){S[w]=1;n++}});save();draw();return n}
-let rec=null,on=false;function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const b=document.getElementById('mic'),tr=document.getElementById('tr');
- if(!SR){alert('Auto-listen works in Chrome or Edge.');return}
- if(on){on=false;rec.stop();b.textContent='🎙 Auto-listen';return}
- rec=new SR();rec.lang='en-GB';rec.continuous=true;rec.interimResults=false;on=true;b.textContent='⏹ Stop listening';tr.style.display='block';
- rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;tr.innerHTML+='<div>'+t+'</div>';tr.scrollTop=1e9;scan(t)}};
- rec.onend=()=>{if(on)try{rec.start()}catch(x){}};rec.onerror=e=>{if(e.error==='not-allowed'){on=false;b.textContent='🎙 Auto-listen';alert('Please allow the microphone (icon in the address bar).')}};rec.start()}
+let rec=null,on=false;function st(t,c){const e=document.getElementById('tr');e.style.display='block';let x=document.getElementById('mst');if(!x){x=document.createElement('div');x.id='mst';x.style.fontWeight='600';e.prepend(x)}x.style.color=c||'#2b5bb5';x.textContent=t}
+const EMSG={'not-allowed':'🚫 Microphone blocked. Click the 🔒/🎤 icon left of the address bar → Microphone → Allow, then reload the page.','service-not-allowed':'🚫 Speech recognition is blocked in this browser. Use Google Chrome (not Safari / Firefox / Brave).','audio-capture':'🎤 No microphone found — or another app is using it exclusively. Check your mic in Chrome settings.','network':'🌐 Network error: Chrome needs the internet (Google speech service) for this. Check the connection / VPN.','no-speech':'…no speech heard, still listening','aborted':'stopped'};
+function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const b=document.getElementById('mic');
+ if(!SR){st('❌ This browser can’t do speech recognition. Open the page in Google Chrome or Microsoft Edge on a computer.','#b03a2e');return}
+ if(on){on=false;try{rec.stop()}catch(x){}b.textContent='🎙 Auto-listen';st('⏹ Stopped.');return}
+ rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;on=true;b.textContent='⏹ Stop listening';st('⏳ Starting… allow the microphone if Chrome asks.');
+ rec.onstart=()=>st('🟢 Listening… speak English. Words turn green automatically.','#1e6b3d');
+ let live=null;rec.onresult=e=>{const tr=document.getElementById('tr');for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;
+   if(!live){live=document.createElement('div');live.style.color='#999';tr.appendChild(live)}live.textContent=t;
+   if(e.results[i].isFinal){live.style.color='#231f20';live=null;scan(t)}}tr.scrollTop=1e9};
+ rec.onerror=e=>{const m=EMSG[e.error]||('⚠️ Error: '+e.error);if(['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)){on=false;b.textContent='🎙 Auto-listen';st(m,'#b03a2e')}else st(m)};
+ rec.onend=()=>{if(on){try{rec.start()}catch(x){}}};
+ try{rec.start()}catch(x){st('⚠️ '+x.message,'#b03a2e');on=false;b.textContent='🎙 Auto-listen'}}
 function reset(){if(true){S={};save();draw()}}draw();</script></body></html>
