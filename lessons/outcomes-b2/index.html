@@ -97,7 +97,8 @@ textarea{min-height:140px}
 .cell.sel{background:var(--a2);border-color:var(--a)}.cell.ok{background:var(--okb);border-color:var(--ok)}.cell.no{background:var(--nob);border-color:var(--no)}.cell.miss{border:2px dashed var(--ok)}
 .ck label{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px}
 .bar{position:sticky;bottom:0;z-index:20;max-width:760px;margin:0 auto;background:linear-gradient(rgba(244,246,249,0),var(--paper) 30%);padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
-.bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px}.bar .btn{flex:1}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px}.bar .in{flex-wrap:wrap}.bar .btn{min-width:0}@media(max-width:560px){.bar .in:has(> :nth-child(3)) .btn:last-child{flex-basis:100%;order:-1}}
+.fb.w{background:#fff4d6;color:#7a5a00}.bar .btn{flex:1}
 .list{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
 .li{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:56px;border-bottom:1px solid var(--line);background:#fff;width:100%;text-align:left;border-left:0;border-right:0;border-top:0}
 .li:last-child{border-bottom:0}.li .t{flex:1}.li b{display:block}
@@ -333,15 +334,15 @@ function card(){const c=S.cards[S.i];window.scrollTo(0,0);const L=c.level-1;
  <div class="meta"><span class="sm mut">${esc(S.title)}</span></div><div class="card" id="cd"></div><div id="fb"></div>`;
  $("#x").onclick=()=>{if(confirm("Вийти з сесії?"))home()};
  (R[c.ui]||R.flip)(c,$("#cd"),done)}
-function done(ok,hint,fbHtml){const c=S.cards[S.i];if(c.ui==="intro"||c.ui==="gen"){c.items.forEach(id=>{if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1;ST.due[id]=addDays(0)}S.touched.add(id)});ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;save();next();return}S.res.push(ok);ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;const cd=$('#cd');if(cd){cd.classList.remove('pop','shake');void cd.offsetWidth;cd.classList.add(ok?'pop':'shake')}const before=c.items.map(id=>mast(id));
+function done(ok,hint,fbHtml){const c=S.cards[S.i];if(c.ui==="intro"||c.ui==="gen"){c.items.forEach(id=>{if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1;ST.due[id]=addDays(0)}S.touched.add(id)});ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;save();next();return}S.res.push(ok);ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;const cd=$('#cd');if(cd&&!c._dk){cd.classList.remove('pop','shake');void cd.offsetWidth;cd.classList.add(ok?'pop':'shake')}const before=c.items.map(id=>mast(id));
  c.items.forEach(id=>{if(!ITEM[id])return;const first=!ST.seen[id];if(first){S.newIds.add(id);ST.seen[id]=1;if(ok&&!hint&&PRODUCTIVE.has(c.ui))S.known=(S.known||0)+1}S.touched.add(id);credit(id,ok,hint,c.ui,first);
   if(!ok&&(S.retry[id]||0)<2){S.retry[id]=(S.retry[id]||0)+1;const alt=c.id.endsWith("-g")?(CD[id]&&CD[id].g2?"g2":"ua"):(CD[id]&&CD[id].g?(c.id.endsWith("-ua")?"g":"g2"):((CTX[id]||[]).length&&c.id.endsWith("-ua")?"ctx":"ua"));const r=recallCard(id,alt);if(r)S.cards.splice(Math.min(S.i+4,S.cards.length),0,r)}});save();
  const fb=$("#fb");fb.innerHTML=fbHtml||(ok?`<div class="fb ok">✓ Правильно${hint?" (з підказкою)":""}</div>`:"");
  const nx=[S.i+1<S.cards.length?"Далі →":"Підсумок",next];
  if(c.items.length===1&&ITEM[c.items[0]])fb.insertAdjacentHTML("beforeend",ok?wordCardShort(c.items[0]):wordCard(c.items[0]));if(ok&&c.ui==="type")speak(c.accept[0]);
  if(!ok&&c.ui==="type"&&c.accept&&c.accept.length){fb.insertAdjacentHTML("beforeend",`<div class="rt"><label class="sm">✍️ Напиши правильний варіант сама — так він краще закріпиться</label><input type="text" id="rt" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`);
-  fb.insertAdjacentHTML("beforeend",`<button class="btn l w" id="mine" style="margin-top:8px">🙋 Мій варіант теж правильний</button>`);
-  $("#mine").onclick=()=>{const v=($("#ti")||{}).value||"";ST.flags=ST.flags||[];ST.flags.unshift({d:addDays(0),id:c.items[0],q:String(c.prompt).replace(/<[^>]+>/g,""),a:v,exp:c.accept[0]});ST.flags=ST.flags.slice(0,60);
+  if(!c._dk)fb.insertAdjacentHTML("beforeend",`<button class="btn l w" id="mine" style="margin-top:8px">🙋 Мій варіант теж правильний</button>`);
+  if($("#mine"))$("#mine").onclick=()=>{const v=($("#ti")||{}).value||"";ST.flags=ST.flags||[];ST.flags.unshift({d:addDays(0),id:c.items[0],q:String(c.prompt).replace(/<[^>]+>/g,""),a:v,exp:c.accept[0]});ST.flags=ST.flags.slice(0,60);
    S.res[S.res.length-1]=true;c.items.forEach(id=>{ST.m[id]=Math.max(ST.m[id]||0,1);ST.due[id]=addDays(1)});S.cards=S.cards.filter((x,k)=>k<=S.i||!(x.recall&&x.items[0]===c.items[0]));save();notify("🙋 Яна оскаржує відповідь","«"+v+"» замість «"+c.accept[0]+"»\n"+String(c.prompt).replace(/<[^>]+>/g,""));
    $("#mine").outerHTML=`<div class="fb ok">Зараховано. Відповідь пішла викладачці на перевірку — якщо вона погодиться, додамо її як правильну.</div>`;const rr=$(".rt");if(rr)rr.remove();bar([nx])};
   bar([nx]);const b=$("#barIn button");b.disabled=true;const rt=$("#rt");rt.focus();rt.oninput=()=>{const m=matchAny(c.accept,rt.value)==="exact";b.disabled=!m;rt.style.borderColor=m?"var(--ok)":""};rt.onkeydown=e=>{if(e.key==="Enter"&&!b.disabled)next()};return}
@@ -367,7 +368,8 @@ R.type=(c,el,fin)=>{let h=0;el.innerHTML=`${c.lab?`<div class="sm mut">${esc(c.l
  const check=()=>{const v=inp.value;if(!v.trim())return;const mr=matchAny(c.accept,v),ok=!!mr;inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--no)";
   fin(ok,h>0,ok?`<div class="fb ok">✓ ${mr==="typo"?"Майже: перевір написання — <b>"+esc(c.accept[0])+"</b>":"Правильно"}${h?" (з підказкою — повторимо завтра)":""} ${spk(c.accept[0])}${c.why?`<div class="sm" style="margin-top:4px">${rich(c.why)}</div>`:""}</div>`:wrongFb(c.accept[0],c.why,v))};
  inp.onkeydown=e=>{if(e.key==="Enter")check()};
- const hints=cleanHints(c);bar([[`💡 Підказка${hints.length?` (${hints.length})`:""}`,function(){if(h<hints.length){$("#hs").innerHTML+=`<div>💡 ${rich(hints[h])}</div>`;h++}if(h>=hints.length)this.disabled=true},"l",!hints.length],["Перевірити",check]])};
+ const hints=cleanHints(c);const dk=()=>{c._dk=1;inp.disabled=true;fin(false,true,`<div class="fb w">Нічого страшного. Ось ця фраза: <b>${rich(c.accept[0])}</b> ${spk(c.accept[0])}<div class="sm" style="margin-top:4px">Перепиши її нижче — і вона повернеться ще раз у цій сесії в іншому реченні, а потім завтра.</div></div>`);speak(c.accept[0])};
+ bar([[`💡 Підказка${hints.length?` (${hints.length})`:""}`,function(){if(h<hints.length){$("#hs").innerHTML+=`<div>💡 ${rich(hints[h])}</div>`;h++}if(h>=hints.length)this.disabled=true},"l",!hints.length],["🤷 Не пам'ятаю",dk,"l"],["Перевірити",check]])};
 R.single=(c,el,fin)=>{const o=shuf(c.options);el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div>${o.map((x,k)=>`<button class="opt" data-k="${k}">${rich(x.t)}</button>`).join("")}`;bar(null);
  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;const x=o[+b.dataset.k];const good=o.find(z=>z.ok);
   el.querySelectorAll(".opt").forEach((bb,k)=>{if(o[k].ok)bb.classList.add("ok")});if(!x.ok){b.classList.add("no");if(x.why)b.insertAdjacentHTML("beforeend",`<span class="why">${rich(x.why)}</span>`)}
