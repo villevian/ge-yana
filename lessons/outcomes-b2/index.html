@@ -8,7 +8,10 @@
 html,body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 button{font:inherit;color:inherit}
 .disp,h1,h2,.big,.n,.prompt{font-family:"Bricolage Grotesque",system-ui,sans-serif}
-.app{max-width:760px;margin:0 auto;padding:14px 16px 120px;min-height:100vh}
+.app{max-width:760px;margin:0 auto;padding:14px 16px 8px}
+.intro .en{font:700 30px/1.2 "Bricolage Grotesque",sans-serif;color:var(--a);margin:6px 0}.intro .ex{background:#f6f8fb;border-left:3px solid var(--a);padding:8px 12px;border-radius:8px;margin:10px 0}
+.wc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;text-align:left;font-size:16px}.wc .hd{font:700 24px/1.2 "Bricolage Grotesque",sans-serif;color:var(--a)}.wc h5{margin:12px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.wc ul{margin:0;padding-left:18px}.wc li{margin:2px 0}.wc .nu{background:#f6f8fb;border-radius:10px;padding:8px 10px;margin-top:8px}.wc .x{color:#9b2c2c;background:#fdf0ef;border-radius:10px;padding:6px 10px;margin-top:8px}.lesson .wc{font-size:22px}.lesson .wc .hd{font-size:36px}
+.rt{margin-top:10px}.rt input{width:100%}.how{font-size:13.5px;color:var(--mut);margin:6px 2px 0}
 h1{font-size:28px;line-height:1.15;margin:6px 0 4px;font-weight:700;letter-spacing:-.01em}h2{font-size:19px;margin:22px 0 10px;font-weight:700}
 .mut{color:var(--mut)}.sm{font-size:14px}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -93,7 +96,7 @@ textarea{min-height:140px}
 .cell.gchip{width:auto;height:auto;min-height:44px;padding:6px 12px;border-radius:999px}
 .cell.sel{background:var(--a2);border-color:var(--a)}.cell.ok{background:var(--okb);border-color:var(--ok)}.cell.no{background:var(--nob);border-color:var(--no)}.cell.miss{border:2px dashed var(--ok)}
 .ck label{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(244,246,249,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar{position:sticky;bottom:0;z-index:20;max-width:760px;margin:0 auto;background:linear-gradient(rgba(244,246,249,0),var(--paper) 30%);padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
 .bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px}.bar .btn{flex:1}
 .list{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
 .li{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:56px;border-bottom:1px solid var(--line);background:#fff;width:100%;text-align:left;border-left:0;border-right:0;border-top:0}
@@ -112,6 +115,7 @@ S.speak=function(u){const v=best();if(!v)return;u.voice=v;u.lang=v.lang;if(u.rat
 <div class="app" id="app"></div>
 <div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
 <script src="vocab-data.js"></script>
+<script src="cards-data.js"></script>
 <script>
 /* ===== helpers ===== */
 const $=s=>document.querySelector(s),app=$("#app");
@@ -120,6 +124,12 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const LV=["Згадай","Зрозумій","Використай","Розбери","Оціни","Створи"];
 const KT={w:"слово",c:"колокація",pv:"фразове дієслово",ph:"фраза / ідіома"};
 const CONTR=[["i'm","i am"],["you're","you are"],["we're","we are"],["they're","they are"],["he's","he is"],["she's","she is"],["it's","it is"],["that's","that is"],["there's","there is"],["don't","do not"],["doesn't","does not"],["didn't","did not"],["isn't","is not"],["aren't","are not"],["wasn't","was not"],["weren't","were not"],["can't","cannot"],["couldn't","could not"],["won't","will not"],["wouldn't","would not"],["i've","i have"],["we've","we have"],["you've","you have"],["they've","they have"],["i'd","i would"],["i'll","i will"],["let's","let us"]];
+const OPTW=new Set(["sb","sth","someone","something","somebody","one's","oneself","yourself","your","smb","smth"]);
+function alts(en){const toks=String(en).replace(/\s*\/\s*/g,"/").split(/\s+/).filter(Boolean);let out=[""];
+ toks.forEach(t=>{const op=/^\(.*\)$/.test(t)?[t.slice(1,-1),""]:t.split("/");const nx=[];out.forEach(o=>op.forEach(p=>nx.push((o+" "+p).trim())));out=nx.slice(0,24)});return out}
+function cform(s){return norm(s).replace(/[(),;:]/g," ").split(" ").filter(w=>w&&!OPTW.has(w)).join(" ").replace(/^(a|an|the) /,"")}
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function matchAny(list,v){const x=cform(v);if(!x)return false;let typo=false;for(const a of list||[])for(const al of alts(a)){const y=cform(al);if(y===x)return"exact";const tol=y.length>=12?2:y.length>=5?1:0;if(tol&&lev(x,y)<=tol)typo=true}return typo?"typo":false}
 function norm(s){s=String(s||"").toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g," ").trim().replace(/[.?!]+$/,"").trim();for(const[a,b]of CONTR)s=s.replace(new RegExp("(^|[^a-z'])"+a.replace("'","'")+"(?=$|[^a-z'])","g"),"$1"+b);return s}
 function rich(s){return esc(s).replace(/\[([^\]]+)\]/g,(m,x)=>`<span class="pill">${x}</span>`).replace(/\*([^*]+)\*/g,'<span class="hl">$1</span>').replace(/(^|[\s(«"])_{3,}(?=$|[\s.,!?:;)»"])/g,'$1<span class="slot"></span>')}
 let VOICES=[];const PREF=[/Google UK English/i,/Sonia|Libby|Ryan|Maisie|Thomas/i,/Daniel|Kate|Serena|Arthur|Martha/i,/Google US English/i,/Samantha|Aria|Jenny|Guy|Zira|David/i];
@@ -142,17 +152,31 @@ function save(){ST.ts=Date.now();try{localStorage.setItem("ob2-trainer",JSON.str
 const SB_URL="https://zuegojpfhgigsvyrnymt.supabase.co",SB_KEY="sb_publishable__Xn8xRhne9Hp2ckaXu6xCQ_MOe52bng",CODE="03dc5b58ca01105ea2cfef8dcb5c82ec",LKEY="GE Outcomes B2 Trainer",LOCALK=["role","voice","f"];
 let cloudT=null,cloudReady=false;
 const rpc=(f,b)=>fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>t?JSON.parse(t):null);
-function syncMsg(t,cls){let e=document.getElementById("sync");if(!e){e=document.createElement("div");e.id="sync";e.style.cssText="position:fixed;right:10px;top:8px;z-index:50;font:12px/1.4 system-ui,sans-serif;background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:3px 9px;color:#5b6472;box-shadow:0 1px 4px rgba(0,0,0,.06)";document.body.appendChild(e)}e.textContent=t;e.style.display="block";e.style.color=cls==="err"?"#c0392b":"#5b6472";clearTimeout(e._h);if(cls!=="err"&&!/…$/.test(t))e._h=setTimeout(()=>e.style.display="none",2500)}
+let SYNC="";function syncMsg(t,cls){SYNC=t;const e=document.getElementById("sync");if(e){e.textContent=t;e.style.color=cls==="err"?"#c0392b":""}}
 function pack(){const o={};for(const k in ST)if(!LOCALK.includes(k))o[k]=ST[k];return o}
-function cloudScore(){const s=stats(),stuck=Object.keys(ST.seen||{}).filter(id=>ITEM[id]&&mast(id)===0).slice(0,6).map(id=>ITEM[id].en);const ds=Object.keys(ST.days||{}).sort();return{"Засвоєно":s.m+" / "+s.t,"Вчу":s.g,"Бачила":Object.keys(ST.seen||{}).length,"Днів поспіль":streak(),"Остання сесія":ds.length?ds[ds.length-1]:"—","Застрягли":stuck.join(" · ")||"—"}}
+function cloudScore(){const s=stats(),stuck=Object.keys(ST.seen||{}).filter(id=>ITEM[id]&&mast(id)===0).slice(0,6).map(id=>ITEM[id].en);const ds=Object.keys(ST.days||{}).sort();return{"Засвоєно":s.m+" / "+s.t,"Вчу":s.g,"Бачила":Object.keys(ST.seen||{}).length,"Днів поспіль":streak(),"Остання сесія":ds.length?ds[ds.length-1]:"—","Застрягли":stuck.join(" · ")||"—","На повтор сьогодні":queue().length,"Останні речення":(ST.gen||[]).slice(0,3).map(g=>g.d+": "+g.t).join(" | ")||"—"}}
 function cloudPush(){if(!cloudReady||ST.role==="teacher")return;clearTimeout(cloudT);cloudT=setTimeout(()=>{syncMsg("☁️ зберігаю…");rpc("save_hw",{p_code:CODE,p_lesson:LKEY,p_answers:{_state:pack(),_page:location.href.split("?")[0]},p_score:cloudScore(),p_submitted:false}).then(()=>syncMsg("☁️ збережено")).catch(()=>syncMsg("⚠️ не збережено в хмару — прогрес є на цьому пристрої","err"))},1200)}
 function cloudPull(){syncMsg("☁️ завантажую…");rpc("get_my_hw",{p_code:CODE,p_lesson:LKEY}).then(r=>{const d=Array.isArray(r)?r[0]:r,rs=d&&d.answers&&d.answers._state;cloudReady=true;
  if(rs&&(ST.role==="teacher"||(rs.ts||0)>(ST.ts||0))){const keep={};LOCALK.forEach(k=>keep[k]=ST[k]);const days=Object.assign({},ST.days||{});Object.assign(ST,rs,keep);for(const k in days)ST.days[k]=Math.max(ST.days[k]||0,days[k]);try{localStorage.setItem("ob2-trainer",JSON.stringify(ST))}catch(e){}if(!S)home();syncMsg(ST.role==="teacher"?"☁️ прогрес Яни (перегляд)":"☁️ синхронізовано")}
  else{syncMsg("☁️ синхронізовано");if(!rs||(ST.ts||0)>(rs.ts||0))cloudPush()}}).catch(()=>{cloudReady=true;syncMsg("⚠️ немає зв'язку з базою — прогрес зберігається на пристрої","err")})}
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloudT){clearTimeout(cloudT);cloudT=null;try{fetch(SB_URL+"/rest/v1/rpc/save_hw",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:CODE,p_lesson:LKEY,p_answers:{_state:pack(),_page:location.href.split("?")[0]},p_score:cloudScore(),p_submitted:false})})}catch(e){}}});
 const UNITS=VOCAB.units,ITEM={};UNITS.forEach(u=>u.items.forEach(it=>{it.unit=u.u;ITEM[it.id]=it}));
-const mast=id=>ST.m[id]||0;
-function queue(){return Object.keys(ST.seen).filter(id=>ITEM[id]&&mast(id)<3)}
+const mast=id=>Math.min(3,ST.m[id]||0);
+/* Spaced retrieval: a chunk moves up a box only when she RECALLS it herself (types it, no hint), at most once a day.
+   Box → next review in days (expanding intervals): */
+const INT=[0,1,3,7,14,30];
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+ST.due=ST.due||{};ST.cr=ST.cr||{};ST.gen=ST.gen||[];
+Object.keys(ST.seen||{}).forEach(id=>{if(!ST.due[id])ST.due[id]=(ST.m[id]||0)>=3?addDays(7):addDays(0)});
+function queue(){const t=addDays(0);return Object.keys(ST.seen).filter(id=>ITEM[id]&&(ST.due[id]||t)<=t).sort((a,b)=>(ST.due[a]||"").localeCompare(ST.due[b]||""))}
+function nextDue(){const t=addDays(0);const f=Object.values(ST.due).filter(d=>d>t).sort();return f[0]||""}
+const PRODUCTIVE=new Set(["type","build"]);
+function credit(id,ok,hint,ui){const t=addDays(0),m=ST.m[id]||0;
+ if(!ok){ST.m[id]=m>=3?1:Math.max(0,m-1);ST.due[id]=t;return}
+ if(hint){ST.due[id]=addDays(1);return}
+ if(!PRODUCTIVE.has(ui)){if(m===0&&ST.cr[id]!==t){ST.m[id]=1;ST.cr[id]=t}if(!ST.due[id]||ST.due[id]<=t)ST.due[id]=addDays(1);return}
+ if(ST.cr[id]===t)return; // repeating it again today doesn't count — spacing does
+ const n=Math.min(5,m+1);ST.m[id]=n;ST.cr[id]=t;ST.due[id]=addDays(INT[n])}
 const LVC=["#3d6be0","#1f8a9c","#2e8b57","#c98512","#d4574b","#8e5bd6"],LVI=["🧠","👀","✍️","🔍","⚖️","🎨"];
 const UE={1:"🎬",2:"🏛️",3:"🧰",4:"🏙️",5:"🏃",6:"🏠",7:"🌿",8:"🚔",9:"💼",10:"🎉",11:"🚗",12:"🩺",13:"💍",14:"💰",15:"🍲",16:"📈"};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -168,7 +192,22 @@ function pbar(items){const s=stats(items);return `<div class="pbar"><i class="m"
 
 
 /* ===== tasks: unit.tasks (new format) or adapter from unit.q ===== */
-function autoFlips(u){const out=[];u.items.forEach(it=>{out.push({id:it.id+"-ua",level:1,ui:"flip",prompt:it.ua,answer:it.en,note:it.def,items:[it.id],unit:u.u,auto:1});out.push({id:it.id+"-def",level:1,ui:"flip",prompt:it.def,answer:it.en,note:it.ua,items:[it.id],unit:u.u,auto:1})});return out}
+const CD=typeof CARDS!=="undefined"?CARDS:{};
+function wordCard(id,full){const it=ITEM[id],d=CD[id];if(!it)return"";const ex=d?d.ex:(exampleFor(id)?[exampleFor(id)]:[]);
+ return `<div class="wc"><div class="hd">${esc(it.en)} ${spk(it.en)}</div><div>${esc(it.ua)}</div><div class="sm mut">${esc(it.def)}</div>
+ ${d&&d.nu?`<div class="nu">💡 ${esc(d.nu)}</div>`:""}
+ ${ex.length?`<h5>Приклади</h5><ul>${ex.map(e=>`<li>${/<b>/.test(e)?e:esc(e)} ${spk(e.replace(/<[^>]+>/g,""))}</li>`).join("")}</ul>`:""}
+ ${d&&d.co?`<h5>З чим уживається</h5><ul>${d.co.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}
+ ${full!==false&&d&&d.syn?`<h5>Схожі слова — у чому різниця</h5><ul>${d.syn.map(x=>`<li><b>${esc(x[0])}</b> — ${esc(x[1])}</li>`).join("")}</ul>`:""}
+ ${d&&d.x?`<div class="x">⚠️ ${esc(d.x)}</div>`:""}</div>`}
+function recallCard(id,cue){const it=ITEM[id];if(!it)return null;const cx=(CTX[id]||[]);const d=CD[id];
+ if(d&&d.g&&cue!=="ua")return{id:id+"-g",level:1,ui:"type",unit:it.unit,items:[id],lab:"Яка фраза пропущена? Напиши з пам’яті",prompt:d.g,accept:d.a,hints:["🇺🇦 "+it.ua,it.def],recall:1};
+ if(cue==="ctx"&&cx.length){const k=cx[Math.floor(Math.random()*cx.length)];return{id:id+"-ctx"+Math.random().toString(36).slice(2,6),level:1,ui:"type",unit:it.unit,items:[id],lab:"Встав фразу в контекст",prompt:k.prompt,accept:k.accept,hints:["🇺🇦 "+it.ua],why:`${it.en} — ${it.ua}`,recall:1}}
+ if(cue==="def")return{id:id+"-def",level:1,ui:"type",unit:it.unit,items:[id],lab:"Яка це фраза? Напиши з пам’яті",prompt:it.def,accept:[it.en],hints:["🇺🇦 "+it.ua],why:it.ua,recall:1};
+ return{id:id+"-ua",level:1,ui:"type",unit:it.unit,items:[id],lab:"Як це англійською? Напиши з пам’яті",prompt:it.ua,accept:[it.en],hints:[it.def],why:it.def,recall:1}}
+function autoFlips(u){const out=[];u.items.forEach(it=>{out.push(recallCard(it.id,"ua"));if(CD[it.id]&&CD[it.id].g)out.push(recallCard(it.id,"g"));else if((CTX[it.id]||[]).length)out.push(recallCard(it.id,"ctx"))});return out}
+function cueFor(id){const m=ST.m[id]||0,c=(CTX[id]||[]).length;if(CD[id]&&CD[id].g)return m%2?"ua":"g";return m%2&&c?"ctx":"ua"}
+function exampleFor(id){if(CD[id]&&CD[id].ex)return esc(CD[id].ex[0]);const k=(CTX[id]||[])[0];if(!k)return"";return k.prompt.replace(/\s*\([^)]*\)\s*$/,"").replace(/_{2,}/,`<b>${esc(k.accept[0])}</b>`)}
 function cleanHints(c){const p=String(c.prompt||"").toLowerCase();const a=String((c.accept||[])[0]||"");let hs=(c.hints||[]).filter(x=>{const t=String(x).replace(/^🇺🇦\s*/,"").toLowerCase().trim();return t&&!p.includes(t)});if(a&&c.ui==="type"){const w=a.split(" ");const pat=w.map(x=>x[0]+"_".repeat(Math.max(1,x.length-1))).join(" ");const first=w.length>1?w[0]+" "+w.slice(1).map(x=>x[0]+"_".repeat(Math.max(1,x.length-1))).join(" "):a.slice(0,Math.ceil(a.length/2))+"…";const lad=["Кількість слів і перші літери: "+pat,"Перше слово: "+first];hs=hs.filter(x=>!/_{2,}|…/.test(x));hs=[...hs,...lad].slice(0,3)}return hs}
 function hintsFor(it,a){const fl=String(a).split(" ").map(w=>w[0]+"…").join(" ");return[it?("🇺🇦 "+it.ua):"",`Починається так: ${fl}`].filter(Boolean)}
 function adapt(u){const q=u.q||{},t=[];const it=id=>ITEM[id]||{};
@@ -180,7 +219,11 @@ function adapt(u){const q=u.q||{},t=[];const it=id=>ITEM[id]||{};
  (q.evaluate||[]).forEach((x,k)=>t.push({id:`${u.u}-ev${k}`,level:5,ui:"open",prompt:x.q,items:x.i,use:x.i.map(i=>it(i).en),checklist:CL,model:x.m}));
  (q.create||[]).forEach((x,k)=>t.push({id:`${u.u}-cr${k}`,level:6,ui:"open",prompt:x.task,items:x.i,use:x.i.map(i=>it(i).en),checklist:["Я виконала завдання повністю","Я використала всі фрази з чипів","Я перечитала текст і виправила помилки"],model:x.m}));
  return t}
-const TASKS={};UNITS.forEach(u=>{TASKS[u.u]=[...autoFlips(u),...((u.tasks&&u.tasks.length?u.tasks:adapt(u)).map(x=>Object.assign({unit:u.u},x)))]});
+const CTX={};const TASKS={};
+UNITS.forEach(u=>{const own=(u.tasks&&u.tasks.length?u.tasks:adapt(u)).map(x=>Object.assign({unit:u.u},x));
+ own.forEach(t=>{if(t.ui==="type"&&t.items.length===1&&/(^|[^_])_{3,}([^_]|$)/.test(t.prompt||"")&&!/^(Знайди|Заміни)/.test(t.prompt)&&t.accept&&t.accept.length)(CTX[t.items[0]]=CTX[t.items[0]]||[]).push({prompt:t.prompt,accept:t.accept})});
+ TASKS[u.u]=own.filter(t=>t.ui!=="flip")});
+UNITS.forEach(u=>{TASKS[u.u]=[...autoFlips(u),...TASKS[u.u]]});
 
 /* ===== session building ===== */
 function pool(f){const us=f.units.length?f.units:[UNITS[0].u];let p=us.flatMap(u=>TASKS[u]||[]);
@@ -190,7 +233,8 @@ function pool(f){const us=f.units.length?f.units:[UNITS[0].u];let p=us.flatMap(u
 function pickMix(p,n){const by={};p.forEach(t=>(by[t.level]=by[t.level]||[]).push(t));Object.keys(by).forEach(k=>{by[k]=shuf(by[k]);if(k==="1"){const seen=new Set();by[k]=by[k].filter(t=>{const i=t.items[0];if(seen.has(i))return false;seen.add(i);return true})}});
  const out=[];let lv=Object.keys(by).map(Number).sort();while(out.length<n&&lv.some(l=>by[l].length)){for(const l of lv){if(by[l].length&&out.length<n)out.push(by[l].shift())}}return out.sort((a,b)=>a.level-b.level)}
 function buildSession(f,n){const p=pool(f);return f.lvl==="mix"?pickMix(p,n):shuf(p).slice(0,n)}
-function reviewSession(n){const q=new Set(queue());let p=[];UNITS.forEach(u=>TASKS[u.u].forEach(t=>{if(t.items.some(i=>q.has(i))&&t.ui!=="open")p.push(t)}));return pickMix(p,n)}
+function reviewSession(n){const ids=queue().slice(0,Math.min(n,8));const cards=shuf(ids.map(id=>recallCard(id,cueFor(id))).filter(Boolean));
+ if(ids.length>=2)cards.push({id:"gen",level:6,ui:"gen",items:[],gen:shuf(ids).slice(0,2)});return cards}
 
 /* ===== screens ===== */
 let S=null;
@@ -203,12 +247,12 @@ function home(){S=null;const q=queue().length;const T=ST.role==="teacher";const 
  const goal=Math.ceil((s.m+1)/25)*25,left=goal-s.m,gprev=goal-25;
  const wk=[6,5,4,3,2,1,0].map(o=>{const k=dayKey(o),v=(ST.days||{})[k]||0,d=new Date();d.setDate(d.getDate()-o);return{v,l:["Нд","Пн","Вт","Ср","Чт","Пт","Сб"][d.getDay()],t:o===0}});const mx=Math.max(10,...wk.map(x=>x.v));
  app.innerHTML=`<div class="top"><a class="back" href="../../index.html" style="text-decoration:none">← Мої уроки</a><div class="seg"><button data-r="student" class="${T?"":"on"}">Студент</button><button data-r="teacher" class="${T?"on":""}">Викладач</button></div></div>
- <h1>Тренажер лексики</h1><div class="mut sm">Outcomes Upper-Intermediate · ${UNITS.length} юнітів · ${s.t} чанків</div>
+ <h1>Тренажер лексики</h1><div class="mut sm">Outcomes Upper-Intermediate · ${UNITS.length} юнітів · ${s.t} чанків · <span id="sync">${esc(SYNC)}</span></div>
  <div class="dash">${ring(s.m,s.g,s.t,118)}
-  <p class="sm">«Натреновано» = 3 бали за картки, а не перевірка вільного мовлення.</p><div class="stats"><div class="st"><b>${s.m}</b><span>натреновано</span></div><div class="st"><b>${s.g}</b><span>вчу зараз</span></div><div class="st"><b>${st}</b><span>${st===1?"день":"днів"} поспіль 🔥</span></div></div>
+  <p class="sm">Натреновано = написала з пам’яті без підказки у 3 різні дні.</p><div class="stats"><div class="st"><b>${s.m}</b><span>натреновано</span></div><div class="st"><b>${s.g}</b><span>вчу зараз</span></div><div class="st"><b>${st}</b><span>${st===1?"день":"днів"} поспіль 🔥</span></div></div>
   <div class="goal">🎯 Ще <b>${left}</b> ${left===1?"чанк":"чанків"} до позначки <b>${goal}</b><div class="gbar"><i style="width:${(s.m-gprev)/25*100}%"></i></div></div>
   <div class="week">${wk.map(x=>`<div class="${x.t?"today":""}"><i><b style="height:${x.v?Math.max(12,x.v/mx*100):0}%"></b></i>${x.l}</div>`).join("")}</div></div>
- <div class="revcard"><div class="ico">🔁</div><div class="t"><b>${q} ${q===1?"чанк":"чанків"} на повтор</b><span class="sm mut">${q?"Картки з різних юнітів, які ще варто потренувати":"Почни з будь-якого юніту — картки на повтор з’являться тут"}</span></div><button class="btn" id="rev" ${q?"":"disabled"}>5 хв</button></div>
+ <div class="revcard"><div class="ico">🔁</div><div class="t"><b>${q?`Сьогодні на повтор: ${q}`:"На сьогодні все повторено ✓"}</b><span class="sm mut">${q?"Пиши з пам’яті → наступний повтор через 1 · 3 · 7 · 14 днів":(nextDue()?"Наступний повтор: "+nextDue().split("-").reverse().slice(0,2).join("."):"Почни з будь-якого юніту — повтори з’являться тут")}</span></div><button class="btn" id="rev" ${q?"":"disabled"}>Почати</button></div>
  ${T?teacherPanel():""}
  <h2>Юніти</h2><div class="ugrid">${UNITS.map(u=>{const x=stats(u.items);return `<button class="uc" data-u="${u.u}"><span class="e">${UE[u.u]||"📘"}</span><span class="no">Unit ${u.u}</span><span class="nm">${esc(u.title)}</span>${pbar(u.items)}<span class="pc">${x.m} з ${x.t} натреновано</span></button>`}).join("")}</div>
  <div class="row2"><button class="btn l" id="dict">📖 Словник</button><button class="btn l" id="les">🖥 Режим уроку</button></div>
@@ -254,28 +298,44 @@ function bindTeacher(){const f=ST.f,re=()=>{save();home()};
  $("#tgo").onclick=()=>{const ff=Object.assign({},f,{units:f.units.length?f.units:[UNITS[0].u]});start(buildSession(ff,ST.n||10),"Сесія",ff)}}
 
 /* ===== session ===== */
-function start(cards,title,f){if(!cards.length){alert("Немає карток для цих налаштувань.");return}S={cards,i:0,title,f,res:[],newIds:new Set(),touched:new Set(),start:{}};cards.forEach(c=>c.items.forEach(id=>{if(S.start[id]===undefined)S.start[id]=mast(id)}));card()}
+function withIntros(cards){const out=[],intro=new Set(),late=[];cards.forEach(c=>{if(PRODUCTIVE.has(c.ui))c.items.forEach(id=>{if(ITEM[id]&&!ST.seen[id]&&!intro.has(id)){intro.add(id);out.push({id:"in-"+id,level:1,ui:"intro",items:[id]});late.push(id)}});out.push(c)});
+ late.forEach(id=>{const r=recallCard(id,CD[id]&&CD[id].g?"g":"ua");if(r)out.push(r)});return out}
+function start(cards,title,f){if(!cards.length){alert("Немає карток для цих налаштувань.");return}cards=withIntros(cards);S={cards,i:0,title,f,res:[],newIds:new Set(),touched:new Set(),start:{},retry:{}};cards.forEach(c=>c.items.forEach(id=>{if(S.start[id]===undefined)S.start[id]=mast(id)}));card()}
 function stepsHtml(lv){const lvls=new Set(S.cards.map(c=>c.level));return `<div class="steps">${LV.map((l,i)=>`<span class="${i+1===lv?"c":(lvls.has(i+1)&&i+1<lv?"d":"")}"></span>`).join("")}</div><div class="steps-l">${LV.map(l=>`<span>${l}</span>`).join("")}</div>`}
 function card(){const c=S.cards[S.i];window.scrollTo(0,0);const L=c.level-1;
  app.innerHTML=`<div class="top"><button class="back" id="x">✕</button><div class="prog" style="flex:1;margin:0"><i style="width:${S.i/S.cards.length*100}%"></i></div><span class="mut sm">${S.i+1}/${S.cards.length}</span></div>
  <div class="meta"><span class="lvchip" style="background:${LVC[L]}1a;color:${LVC[L]}">${LVI[L]} ${c.level} · ${LV[L]}</span><span class="sm">${esc(S.title)}</span></div><div class="card" id="cd"></div><div id="fb"></div>`;
  $("#x").onclick=()=>{if(confirm("Вийти з сесії?"))home()};
  (R[c.ui]||R.flip)(c,$("#cd"),done)}
-function done(ok,hint,fbHtml){const c=S.cards[S.i];S.res.push(ok);ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;const cd=$('#cd');if(cd){cd.classList.remove('pop','shake');void cd.offsetWidth;cd.classList.add(ok?'pop':'shake')}const before=c.items.map(id=>mast(id));
- c.items.forEach(id=>{if(!ITEM[id])return;if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1}S.touched.add(id);ST.m[id]=Math.max(0,Math.min(3,mast(id)+(ok&&!hint?1:ok?0:-1)))});save();
+function done(ok,hint,fbHtml){const c=S.cards[S.i];if(c.ui==="intro"||c.ui==="gen"){c.items.forEach(id=>{if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1;ST.due[id]=addDays(0)}S.touched.add(id)});ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;save();next();return}S.res.push(ok);ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;const cd=$('#cd');if(cd){cd.classList.remove('pop','shake');void cd.offsetWidth;cd.classList.add(ok?'pop':'shake')}const before=c.items.map(id=>mast(id));
+ c.items.forEach(id=>{if(!ITEM[id])return;if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1}S.touched.add(id);credit(id,ok,hint,c.ui);
+  if(!ok&&(S.retry[id]||0)<2){S.retry[id]=(S.retry[id]||0)+1;const r=recallCard(id,c.id.endsWith("-ua")?(CD[id]&&CD[id].g?"g":((CTX[id]||[]).length?"ctx":"ua")):"ua");if(r)S.cards.splice(Math.min(S.i+4,S.cards.length),0,r)}});save();
  const fb=$("#fb");fb.innerHTML=fbHtml||(ok?`<div class="fb ok">✓ Правильно${hint?" (з підказкою)":""}</div>`:"");
- bar([[S.i+1<S.cards.length?"Далі →":"Підсумок",next]])}
+ const nx=[S.i+1<S.cards.length?"Далі →":"Підсумок",next];
+ if(c.items.length===1&&ITEM[c.items[0]])fb.insertAdjacentHTML("beforeend",wordCard(c.items[0]));if(ok&&c.ui==="type")speak(c.accept[0]);
+ if(!ok&&c.ui==="type"&&c.accept&&c.accept.length){fb.insertAdjacentHTML("beforeend",`<div class="rt"><label class="sm">✍️ Напиши правильний варіант сама — так він краще закріпиться</label><input type="text" id="rt" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`);
+  bar([nx]);const b=$("#barIn button");b.disabled=true;const rt=$("#rt");rt.focus();rt.oninput=()=>{const m=matchAny(c.accept,rt.value)==="exact";b.disabled=!m;rt.style.borderColor=m?"var(--ok)":""};rt.onkeydown=e=>{if(e.key==="Enter"&&!b.disabled)next()};return}
+ bar([nx])}
 function next(){S.i++;if(S.i<S.cards.length)card();else summary()}
 function wrongFb(correct,why,user){const strike=why&&/так не кажуть/i.test(why)&&user?`<div><s>${esc(user)}</s></div>`:"";return `<div class="fb no">✗ Правильно: <b>${rich(correct)}</b> ${spk(correct)}${strike}${why?`<div style="margin-top:6px">${rich(why)}</div>`:""}</div>`}
 
 /* ===== components ===== */
 const R={};
+R.intro=(c,el,fin)=>{const it=ITEM[c.items[0]];const ex=exampleFor(it.id);el.classList.add("intro");
+ el.innerHTML=`<div class="sm mut">🆕 Новий чанк · прочитай приклади і скажи їх уголос</div>${wordCard(it.id)}<div class="how">Через кілька карток я попрошу написати його самій — без підглядання.</div>`;
+ setTimeout(()=>speak(it.en),250);bar([["Сказала вголос → далі",()=>fin(true,true)]])};
+R.gen=(c,el,fin)=>{const its=c.gen.map(i=>ITEM[i]);const core=it=>alts(it.en)[0].toLowerCase().split(/\s+/).filter(w=>w.length>3&&!OPTW.has(w)).map(w=>w.slice(0,4));
+ el.innerHTML=`<div class="sm mut">🎨 Фінал · використай у своєму житті</div><div class="prompt">Напиши 1–2 речення про себе, роботу або цей тиждень з обома фразами:</div><div class="chips">${its.map(it=>`<span class="chip on">${esc(it.en)}</span>`).join("")}</div><textarea id="gt" rows="4" style="width:100%;margin-top:10px" placeholder="Напиши тут… потім прочитай уголос"></textarea><div id="gm" class="sm" style="margin-top:6px"></div><div class="how">Речення збережеться — викладачка побачить його і розбере на уроці.</div>`;
+ const go=()=>{const v=$("#gt").value.trim(),lv=v.toLowerCase();if(v.split(/\s+/).length<6){$("#gm").innerHTML="Трохи довше — хоча б одне повне речення.";return}
+  const miss=its.filter(it=>!core(it).every(w=>lv.includes(w)));if(miss.length){$("#gm").innerHTML="Не бачу фрази: <b>"+miss.map(x=>esc(x.en)).join(", ")+"</b>";return}
+  ST.gen.unshift({d:addDays(0),t:v,i:c.gen});ST.gen=ST.gen.slice(0,40);fin(true,true)};
+ bar([["Зберегти",go]])};
 R.flip=(c,el,fin)=>{el.innerHTML=`<div class="sm mut">${c.auto?(c.id.endsWith("-ua")?"Як це англійською?":"Яка це фраза?"):"Скажи вголос, потім перевір"}</div><div class="prompt big">${rich(c.prompt)}</div><div class="ans" id="an" hidden><div class="big" style="color:var(--a)">${rich(c.answer)} ${spk(c.answer)}</div>${c.note?`<div class="mut">${rich(c.note)}</div>`:""}</div>`;
  bar([["Показати",()=>{$("#an").hidden=false;speak(c.answer);bar([["✗ Ще раз",()=>{S.cards.push(Object.assign({},c));fin(false,false,`<div class="fb no">Повернемо цю картку в кінці сесії.</div>`)},"r"],["✓ Знаю",()=>fin(true,false),"g"]])}]])};
-R.type=(c,el,fin)=>{let h=0;el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи відповідь"><div id="hs" class="sm" style="margin-top:8px"></div>`;
+R.type=(c,el,fin)=>{let h=0;el.innerHTML=`${c.lab?`<div class="sm mut">${esc(c.lab)}</div>`:""}<div class="prompt">${rich(c.prompt)}</div><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи відповідь"><div id="hs" class="sm" style="margin-top:8px"></div>`;
  const inp=$("#ti");setTimeout(()=>inp.focus(),50);
- const check=()=>{const v=inp.value;if(!v.trim())return;const ok=(c.accept||[]).some(a=>norm(a)===norm(v));inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--no)";
-  fin(ok,h>0,ok?`<div class="fb ok">✓ Правильно${h?" (з підказкою)":""} ${spk(c.accept[0])}${c.why?`<div class="sm" style="margin-top:4px">${rich(c.why)}</div>`:""}</div>`:wrongFb(c.accept[0],c.why,v))};
+ const check=()=>{const v=inp.value;if(!v.trim())return;const mr=matchAny(c.accept,v),ok=!!mr;inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--no)";
+  fin(ok,h>0,ok?`<div class="fb ok">✓ ${mr==="typo"?"Майже: перевір написання — <b>"+esc(c.accept[0])+"</b>":"Правильно"}${h?" (з підказкою — повторимо завтра)":""} ${spk(c.accept[0])}${c.why?`<div class="sm" style="margin-top:4px">${rich(c.why)}</div>`:""}</div>`:wrongFb(c.accept[0],c.why,v))};
  inp.onkeydown=e=>{if(e.key==="Enter")check()};
  const hints=cleanHints(c);bar([[`💡 Підказка${hints.length?` (${hints.length})`:""}`,function(){if(h<hints.length){$("#hs").innerHTML+=`<div>💡 ${rich(hints[h])}</div>`;h++}if(h>=hints.length)this.disabled=true},"l",!hints.length],["Перевірити",check]])};
 R.single=(c,el,fin)=>{const o=shuf(c.options);el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div>${o.map((x,k)=>`<button class="opt" data-k="${k}">${rich(x.t)}</button>`).join("")}`;bar(null);
@@ -346,8 +406,9 @@ function dict(pre){let q="",u=pre?String(pre):"",k="";
  <div class="row2"><select id="du"><option value="">Усі юніти</option>${UNITS.map(x=>`<option value="${x.u}" ${u==x.u?"selected":""}>Unit ${x.u} · ${esc(x.title)}</option>`).join("")}</select>
  <select id="dk"><option value="">Усі типи</option>${Object.entries(KT).map(([a,b])=>`<option value="${a}">${b}</option>`).join("")}</select></div>
  <div class="sm mut" id="dc"></div><div class="list dict" id="dl"></div>${foot()}`;bar(null);
+ $("#dl").onclick=e=>{if(e.target.closest(".spk,button"))return;const li=e.target.closest("[data-wc]");if(!li)return;const nx=li.nextElementSibling;if(nx&&nx.classList.contains("wc")){nx.remove();return}li.insertAdjacentHTML("afterend",wordCard(li.dataset.wc))};
  const draw=()=>{const nq=q.toLowerCase();const its=Object.values(ITEM).filter(it=>(!u||it.unit==u)&&(!k||it.k===k)&&(!nq||it.en.toLowerCase().includes(nq)||it.ua.toLowerCase().includes(nq)));
-  $("#dc").textContent=its.length+" чанків";$("#dl").innerHTML=its.slice(0,300).map(it=>`<div class="li"><span class="t"><b>${esc(it.en)}</b><span class="sm">${esc(it.ua)}</span><br><span class="sm mut">${esc(it.def)} · U${it.unit}${it.p} · ${KT[it.k]||""}</span></span>${itemDots(it.id)}${spk(it.en)}</div>`).join("")+(its.length>300?`<div class="li mut sm">…уточни пошук, щоб побачити решту</div>`:"")};
+  $("#dc").textContent=its.length+" чанків";$("#dl").innerHTML=its.slice(0,300).map(it=>`<div class="li" data-wc="${it.id}" style="cursor:pointer"><span class="t"><b>${esc(it.en)}</b><span class="sm">${esc(it.ua)}</span><br><span class="sm mut">${esc(it.def)} · U${it.unit}${it.p} · ${KT[it.k]||""}</span></span>${itemDots(it.id)}${spk(it.en)}</div>`).join("")+(its.length>300?`<div class="li mut sm">…уточни пошук, щоб побачити решту</div>`:"")};
  $("#dq").oninput=e=>{q=e.target.value;draw()};$("#du").onchange=e=>{u=e.target.value;draw()};$("#dk").onchange=e=>{k=e.target.value;draw()};$("#bk").onclick=()=>pre?unitScreen(+pre):home();draw()}
 
 /* ===== lesson mode (projector) ===== */
@@ -355,7 +416,7 @@ function answerText(c){switch(c.ui){case"flip":return c.answer;case"type":return
  case"pairs":return c.pairs.map(p=>p[0]+" — "+p[1]).join("<br>");case"sort":return c.cards.map(x=>x.t+" → "+c.buckets[x.b]).join("<br>");case"mark":return c.mode==="errors"?c.targets.map(t=>t.wrong+" → "+t.fix).join("<br>"):c.targets.join(" · ");case"open":return c.model;default:return""}}
 function lessonMode(){const f=Object.assign({},ST.f,{units:ST.f.units.length?ST.f.units:[UNITS[0].u]});let cards=f.lvl==="mix"?pickMix(pool(f),40):shuf(pool(f)).slice(0,40);let i=0;
  if(!cards.length){alert("Немає карток для цих налаштувань.");return}
- const draw=()=>{const c=cards[i];let body=`<div class="prompt">${rich(c.prompt)}</div>`;
+ const draw=()=>{const c=cards[i];let body=`${c.lab?`<div class="mut" style="font-size:20px">${esc(c.lab)}</div>`:""}<div class="prompt">${rich(c.prompt)}</div>`;
   if(c.ui==="single"||c.ui==="multi")body+=c.options.map((o,k)=>`<div class="opt">${String.fromCharCode(65+k)}. ${rich(o.t)}</div>`).join("");
   if(c.ui==="pairs")body+=`<div class="cols"><div>${c.pairs.map(p=>`<div class="pp">${rich(p[0])}</div>`).join("")}</div><div>${shuf(c.pairs).map(p=>`<div class="pp">${rich(p[1])}</div>`).join("")}</div></div>`;
   if(c.ui==="build")body+=`<div class="tiles">${shuf(c.tiles).map(t=>`<span class="tile">${esc(t)}</span>`).join("")}</div>`;
@@ -363,7 +424,7 @@ function lessonMode(){const f=Object.assign({},ST.f,{units:ST.f.units.length?ST.
   if(c.ui==="mark")body+=`<div class="card">${esc(c.text)}</div>`;
   if(c.ui==="grid")body+=`<div class="mut">${c.rows.map(esc).join(" · ")} × ${c.cols.map(esc).join(" · ")}</div>`;
   if(c.ui==="open"&&c.use)body+=`<div class="chips">${c.use.map(u=>`<span class="chip">${esc(u)}</span>`).join("")}</div>`;
-  app.innerHTML=`<div class="lesson"><div class="top"><button class="back" id="bk">✕ Вийти</button><span class="mut" style="margin-left:auto">${c.level} · ${LV[c.level-1]} · ${i+1} / ${cards.length}</span></div>${body}<div class="ans" id="an" hidden>${rich(answerText(c))} ${c.ui==="flip"||c.ui==="type"?spk(answerText(c)):""}${c.note?`<div class="mut" style="font-size:22px">${rich(c.note)}</div>`:""}${c.why?`<div class="mut" style="font-size:22px">${rich(c.why)}</div>`:""}</div></div>`;
+  app.innerHTML=`<div class="lesson"><div class="top"><button class="back" id="bk">✕ Вийти</button><span class="mut" style="margin-left:auto">${c.level} · ${LV[c.level-1]} · ${i+1} / ${cards.length}</span></div>${body}<div class="ans" id="an" hidden>${rich(answerText(c))} ${c.ui==="flip"||c.ui==="type"?spk(answerText(c)):""}${c.note?`<div class="mut" style="font-size:22px">${rich(c.note)}</div>`:""}${c.why&&!(c.items.length===1&&CD[c.items[0]])?`<div class="mut" style="font-size:22px">${rich(c.why)}</div>`:""}${c.items.length===1?wordCard(c.items[0]):""}</div></div>`;
   $("#bk").onclick=home;bar([["←",()=>{if(i>0){i--;draw()}},"l",i===0],["Відкрити відповідь",()=>{$("#an").hidden=false}],["→",()=>{if(i<cards.length-1){i++;draw()}},"l",i===cards.length-1]])};draw()}
 
 /* ===== Speaking transfer pilot · Unit 1 ===== */
