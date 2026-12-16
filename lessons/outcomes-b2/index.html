@@ -134,7 +134,19 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 /* ===== state ===== */
 let ST={m:{},seen:{},f:{units:[],part:"",lvl:"mix",type:"all"},role:"student"};
 try{const s=JSON.parse(localStorage.getItem("ob2-trainer")||"null");if(s)ST=Object.assign(ST,s)}catch(e){}
-function save(){try{localStorage.setItem("ob2-trainer",JSON.stringify(ST))}catch(e){}}
+function save(){ST.ts=Date.now();try{localStorage.setItem("ob2-trainer",JSON.stringify(ST))}catch(e){}cloudPush()}
+/* ===== Cloud sync: Supabase (same base & student code as Yana's lessons) ===== */
+const SB_URL="https://zuegojpfhgigsvyrnymt.supabase.co",SB_KEY="sb_publishable__Xn8xRhne9Hp2ckaXu6xCQ_MOe52bng",CODE="03dc5b58ca01105ea2cfef8dcb5c82ec",LKEY="GE Outcomes B2 Trainer",LOCALK=["role","voice","f"];
+let cloudT=null,cloudReady=false;
+const rpc=(f,b)=>fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>t?JSON.parse(t):null);
+function syncMsg(t,cls){let e=document.getElementById("sync");if(!e){e=document.createElement("div");e.id="sync";e.style.cssText="position:fixed;right:10px;top:8px;z-index:50;font:12px/1.4 system-ui,sans-serif;background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:3px 9px;color:#5b6472;box-shadow:0 1px 4px rgba(0,0,0,.06)";document.body.appendChild(e)}e.textContent=t;e.style.display="block";e.style.color=cls==="err"?"#c0392b":"#5b6472";clearTimeout(e._h);if(cls!=="err"&&!/…$/.test(t))e._h=setTimeout(()=>e.style.display="none",2500)}
+function pack(){const o={};for(const k in ST)if(!LOCALK.includes(k))o[k]=ST[k];return o}
+function cloudScore(){const s=stats(),stuck=Object.keys(ST.seen||{}).filter(id=>ITEM[id]&&mast(id)===0).slice(0,6).map(id=>ITEM[id].en);const ds=Object.keys(ST.days||{}).sort();return{"Засвоєно":s.m+" / "+s.t,"Вчу":s.g,"Бачила":Object.keys(ST.seen||{}).length,"Днів поспіль":streak(),"Остання сесія":ds.length?ds[ds.length-1]:"—","Застрягли":stuck.join(" · ")||"—"}}
+function cloudPush(){if(!cloudReady||ST.role==="teacher")return;clearTimeout(cloudT);cloudT=setTimeout(()=>{syncMsg("☁️ зберігаю…");rpc("save_hw",{p_code:CODE,p_lesson:LKEY,p_answers:{_state:pack(),_page:location.href.split("?")[0]},p_score:cloudScore(),p_submitted:false}).then(()=>syncMsg("☁️ збережено")).catch(()=>syncMsg("⚠️ не збережено в хмару — прогрес є на цьому пристрої","err"))},1200)}
+function cloudPull(){syncMsg("☁️ завантажую…");rpc("get_my_hw",{p_code:CODE,p_lesson:LKEY}).then(r=>{const d=Array.isArray(r)?r[0]:r,rs=d&&d.answers&&d.answers._state;cloudReady=true;
+ if(rs&&(ST.role==="teacher"||(rs.ts||0)>(ST.ts||0))){const keep={};LOCALK.forEach(k=>keep[k]=ST[k]);const days=Object.assign({},ST.days||{});Object.assign(ST,rs,keep);for(const k in days)ST.days[k]=Math.max(ST.days[k]||0,days[k]);try{localStorage.setItem("ob2-trainer",JSON.stringify(ST))}catch(e){}if(!S)home();syncMsg(ST.role==="teacher"?"☁️ прогрес Яни (перегляд)":"☁️ синхронізовано")}
+ else{syncMsg("☁️ синхронізовано");if(!rs||(ST.ts||0)>(rs.ts||0))cloudPush()}}).catch(()=>{cloudReady=true;syncMsg("⚠️ немає зв'язку з базою — прогрес зберігається на пристрої","err")})}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloudT){clearTimeout(cloudT);cloudT=null;try{fetch(SB_URL+"/rest/v1/rpc/save_hw",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:CODE,p_lesson:LKEY,p_answers:{_state:pack(),_page:location.href.split("?")[0]},p_score:cloudScore(),p_submitted:false})})}catch(e){}}});
 const UNITS=VOCAB.units,ITEM={};UNITS.forEach(u=>u.items.forEach(it=>{it.unit=u.u;ITEM[it.id]=it}));
 const mast=id=>ST.m[id]||0;
 function queue(){return Object.keys(ST.seen).filter(id=>ITEM[id]&&mast(id)<3)}
@@ -416,5 +428,5 @@ function openScenario(n,back){
 }
 
 
-home();
+home();cloudPull();
 </script></body></html>
