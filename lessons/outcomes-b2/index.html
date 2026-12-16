@@ -175,9 +175,9 @@ const PRODUCTIVE=new Set(["type","build"]);
 const YANA_CHECKS=[
  [/\btoday (evening|morning|night)\b/i,"«today evening» → this evening / this morning / tonight"],
  [/\bon (winter|summer|autumn|spring)\b/i,"пори року: in winter, in summer (не on)"],
- [/\b(said|say|says|told) about\b/i,"«said about» — калька. Краще: talked about / mentioned / said that…"],
+ [/\b(i|he|she|they|we|you) (said|told) about\b/i,"«said about» звучить як калька. Природніше: talked about / mentioned / said that… («What did she say about it?» — правильно)"],
  [/\bhow (look|looks|looked)\b/i,"how look… → what it looks like (порядок слів у непрямому питанні)"],
- [/\bneedful\b/i,"needful → necessary / important"],
+ [/\bneedful\b/i,"needful звучить незвично в розмові — природніше necessary / essential / good for"],
  [/\bunbearing\b/i,"unbearing → unbearable"],
  [/\bi (am|'m) agree\b/i,"I am agree → I agree"],
  [/\bhave no imagine\b/i,"have no imagine → I can't imagine / I have no idea"],
@@ -196,7 +196,7 @@ function autoCheck(t){const out=[];YANA_CHECKS.forEach(([r,m])=>{if(r.test(t))ou
 function saveOpen(c,text){if(!text||!text.trim())return;ST.open=ST.open||[];ST.open.unshift({d:addDays(0),u:c.unit||"",q:String(c.prompt||"").replace(/<[^>]+>/g,"").slice(0,200),t:text.trim(),use:c.use||[]});ST.open=ST.open.slice(0,80);
  notify("Відкрита відповідь","Unit "+(c.unit||"")+": "+text.trim());save()}
 function credit(id,ok,hint,ui,first){const t=addDays(0),m=ST.m[id]||0;
- if(first&&ok&&!hint&&PRODUCTIVE.has(ui)){ST.m[id]=3;ST.cr[id]=t;ST.due[id]=addDays(14);return}
+ if(first&&ok&&!hint&&PRODUCTIVE.has(ui)){ST.m[id]=2;ST.cr[id]=t;ST.due[id]=addDays(3);return}
  if(!ok){ST.m[id]=m>=3?1:Math.max(0,m-1);ST.due[id]=t;return}
  if(hint){ST.due[id]=addDays(1);return}
  if(!PRODUCTIVE.has(ui)){if(m===0&&ST.cr[id]!==t){ST.m[id]=1;ST.cr[id]=t}if(!ST.due[id]||ST.due[id]<=t)ST.due[id]=addDays(1);return}
@@ -429,7 +429,7 @@ function summary(){const ok=S.res.filter(Boolean).length,tot=S.res.length;const 
  const learned=[...S.touched].filter(id=>mast(id)>=3&&(S.start[id]||0)<3);const up=[...S.touched].filter(id=>mast(id)>(S.start[id]||0)).length;const st=streak();
  app.innerHTML=`<h1>Підсумок практики</h1>
  <div class="sumhero">${tot?ring(ok,0,tot,104,"light","правильно"):""}<div><div class="big">${tot?`${ok} з ${tot}`:"Відкрита практика"}</div><div class="mut">${tot?"правильних відповідей у закритих вправах":"У цій сесії немає закритих вправ."}${S.openDone?` · відкритих вправ зі звіркою: ${S.openDone}`:""}</div>
-  <div>${up?`<span class="badge">⬆ ${up} ${up===1?"чанк":"чанків"} підросли</span>`:""}${learned.length?`<span class="badge">✅ +${learned.length} натреновано</span>`:""}${S.known?`<span class="badge">💪 ${S.known} вже знала — повторимо через 2 тижні</span>`:""}${st?`<span class="badge" style="background:#fff4cc;color:#7a5a00">🔥 ${st} ${st===1?"день":"днів"} поспіль</span>`:""}</div></div></div>
+  <div>${up?`<span class="badge">⬆ ${up} ${up===1?"чанк":"чанків"} підросли</span>`:""}${learned.length?`<span class="badge">✅ +${learned.length} натреновано</span>`:""}${S.known?`<span class="badge">💪 ${S.known} згадала з першого разу — перевіримо через 3 дні в іншому реченні</span>`:""}${st?`<span class="badge" style="background:#fff4cc;color:#7a5a00">🔥 ${st} ${st===1?"день":"днів"} поспіль</span>`:""}</div></div></div>
  ${nw.length?`<h2>Нові чанки (${nw.length})</h2><div class="list">${nw.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${itemDots(id)}${spk(ITEM[id].en)}</div>`).join("")}</div>`:""}
  ${rev.length?`<h2>На повтор (${rev.length})</h2><div class="list">${rev.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${itemDots(id)}${spk(ITEM[id].en)}</div>`).join("")}</div>`:`<p class="mut">Усі чанки цієї сесії засвоєні 🎉</p>`}${foot()}`;
  const f=S.f;bar([["Ще 5",()=>start(f?buildSession(f,5):reviewSession(5),S.title,f),"l"],["Готово",()=>{f&&f.units&&f.units.length===1?unitScreen(f.units[0]):home()}]])}
