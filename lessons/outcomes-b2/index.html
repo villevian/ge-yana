@@ -151,10 +151,11 @@ function save(){ST.ts=Date.now();try{localStorage.setItem("ob2-trainer",JSON.str
 /* ===== Cloud sync: Supabase (same base & student code as Yana's lessons) ===== */
 const SB_URL="https://zuegojpfhgigsvyrnymt.supabase.co",SB_KEY="sb_publishable__Xn8xRhne9Hp2ckaXu6xCQ_MOe52bng",CODE="03dc5b58ca01105ea2cfef8dcb5c82ec",LKEY="GE Outcomes B2 Trainer",LOCALK=["role","voice","f"];
 let cloudT=null,cloudReady=false;
+function notify(title,body){ST.inbox=ST.inbox||[];ST.inbox.unshift({at:new Date().toISOString().slice(0,16).replace("T"," "),t:title,b:String(body).slice(0,400)});ST.inbox=ST.inbox.slice(0,30)}
 const rpc=(f,b)=>fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>t?JSON.parse(t):null);
 let SYNC="";function syncMsg(t,cls){SYNC=t;const e=document.getElementById("sync");if(e){e.textContent=t;e.style.color=cls==="err"?"#c0392b":""}}
 function pack(){const o={};for(const k in ST)if(!LOCALK.includes(k))o[k]=ST[k];return o}
-function cloudScore(){const s=stats(),stuck=Object.keys(ST.seen||{}).filter(id=>ITEM[id]&&mast(id)===0).slice(0,6).map(id=>ITEM[id].en);const ds=Object.keys(ST.days||{}).sort();return{"Засвоєно":s.m+" / "+s.t,"Вчу":s.g,"Бачила":Object.keys(ST.seen||{}).length,"Днів поспіль":streak(),"Остання сесія":ds.length?ds[ds.length-1]:"—","Застрягли":stuck.join(" · ")||"—","На повтор сьогодні":queue().length,"Останні речення":(ST.gen||[]).slice(0,3).map(g=>g.d+": "+g.t).join(" | ")||"—"}}
+function cloudScore(){const s=stats(),stuck=Object.keys(ST.seen||{}).filter(id=>ITEM[id]&&mast(id)===0).slice(0,6).map(id=>ITEM[id].en);const ds=Object.keys(ST.days||{}).sort();return{"Засвоєно":s.m+" / "+s.t,"Вчу":s.g,"Бачила":Object.keys(ST.seen||{}).length,"Днів поспіль":streak(),"Остання сесія":ds.length?ds[ds.length-1]:"—","Застрягли":stuck.join(" · ")||"—","На повтор сьогодні":queue().length,"🔔 Нове":(ST.inbox||[]).slice(0,5).map(x=>x.at+" "+x.t+": "+x.b).join(" | ")||"—","Останні речення":(ST.gen||[]).slice(0,3).map(g=>g.d+": "+g.t).join(" | ")||"—","Оскаржені відповіді":(ST.flags||[]).slice(0,5).map(f=>f.d+": «"+f.a+"» замість «"+f.exp+"»").join(" | ")||"—"}}
 function cloudPush(){if(!cloudReady||ST.role==="teacher")return;clearTimeout(cloudT);cloudT=setTimeout(()=>{syncMsg("☁️ зберігаю…");rpc("save_hw",{p_code:CODE,p_lesson:LKEY,p_answers:{_state:pack(),_page:location.href.split("?")[0]},p_score:cloudScore(),p_submitted:false}).then(()=>syncMsg("☁️ збережено")).catch(()=>syncMsg("⚠️ не збережено в хмару — прогрес є на цьому пристрої","err"))},1200)}
 function cloudPull(){syncMsg("☁️ завантажую…");rpc("get_my_hw",{p_code:CODE,p_lesson:LKEY}).then(r=>{const d=Array.isArray(r)?r[0]:r,rs=d&&d.answers&&d.answers._state;cloudReady=true;
  if(rs&&(ST.role==="teacher"||(rs.ts||0)>(ST.ts||0))){const keep={};LOCALK.forEach(k=>keep[k]=ST[k]);const days=Object.assign({},ST.days||{});Object.assign(ST,rs,keep);for(const k in days)ST.days[k]=Math.max(ST.days[k]||0,days[k]);try{localStorage.setItem("ob2-trainer",JSON.stringify(ST))}catch(e){}if(!S)home();syncMsg(ST.role==="teacher"?"☁️ прогрес Яни (перегляд)":"☁️ синхронізовано")}
@@ -171,7 +172,31 @@ Object.keys(ST.seen||{}).forEach(id=>{if(!ST.due[id])ST.due[id]=(ST.m[id]||0)>=3
 function queue(){const t=addDays(0);return Object.keys(ST.seen).filter(id=>ITEM[id]&&(ST.due[id]||t)<=t).sort((a,b)=>(ST.due[a]||"").localeCompare(ST.due[b]||""))}
 function nextDue(){const t=addDays(0);const f=Object.values(ST.due).filter(d=>d>t).sort();return f[0]||""}
 const PRODUCTIVE=new Set(["type","build"]);
-function credit(id,ok,hint,ui){const t=addDays(0),m=ST.m[id]||0;
+const YANA_CHECKS=[
+ [/\btoday (evening|morning|night)\b/i,"«today evening» → this evening / this morning / tonight"],
+ [/\bon (winter|summer|autumn|spring)\b/i,"пори року: in winter, in summer (не on)"],
+ [/\b(said|say|says|told) about\b/i,"«said about» — калька. Краще: talked about / mentioned / said that…"],
+ [/\bhow (look|looks|looked)\b/i,"how look… → what it looks like (порядок слів у непрямому питанні)"],
+ [/\bneedful\b/i,"needful → necessary / important"],
+ [/\bunbearing\b/i,"unbearing → unbearable"],
+ [/\bi (am|'m) agree\b/i,"I am agree → I agree"],
+ [/\bhave no imagine\b/i,"have no imagine → I can't imagine / I have no idea"],
+ [/\bconserva\b/i,"conserva → tinned / canned (food)"],
+ [/\bit'?s not mine\b/i,"про хобі: it's not for me / it's not my thing"],
+ [/\b(addicted|obsessed) (from|of|about)\b/i,"addicted to / obsessed with"],
+ [/\bon the (background|foreground)\b/i,"in the background / in the foreground"],
+ [/\bmake (a )?photo\b/i,"take a photo"],
+ [/\bvery (hilarious|astonishing|exhausted|furious|unbearable)\b/i,"сильні прикметники — absolutely, не very"],
+ [/\bin (the )?internet\b/i,"on the internet / online"]];
+function autoCheck(t){const out=[];YANA_CHECKS.forEach(([r,m])=>{if(r.test(t))out.push(m)});
+ const tense=/\b(was|were|went|did|had)\b/i.test(t)&&/\b(i'm|i am|he's|she's|we're|they're) \w+ing\b/i.test(t);
+ if(tense)out.push("Розповідь у минулому, а тут є Present Continuous (I'm going…). Перевір, чи час не «стрибає».");
+ if(t.trim().length>40&&!/[.!?…)"»]$/.test(t.trim()))out.push("Останнє речення не закінчене — допиши його й постав крапку.");
+ return out}
+function saveOpen(c,text){if(!text||!text.trim())return;ST.open=ST.open||[];ST.open.unshift({d:addDays(0),u:c.unit||"",q:String(c.prompt||"").replace(/<[^>]+>/g,"").slice(0,200),t:text.trim(),use:c.use||[]});ST.open=ST.open.slice(0,80);
+ notify("Відкрита відповідь","Unit "+(c.unit||"")+": "+text.trim());save()}
+function credit(id,ok,hint,ui,first){const t=addDays(0),m=ST.m[id]||0;
+ if(first&&ok&&!hint&&PRODUCTIVE.has(ui)){ST.m[id]=3;ST.cr[id]=t;ST.due[id]=addDays(14);return}
  if(!ok){ST.m[id]=m>=3?1:Math.max(0,m-1);ST.due[id]=t;return}
  if(hint){ST.due[id]=addDays(1);return}
  if(!PRODUCTIVE.has(ui)){if(m===0&&ST.cr[id]!==t){ST.m[id]=1;ST.cr[id]=t}if(!ST.due[id]||ST.due[id]<=t)ST.due[id]=addDays(1);return}
@@ -193,20 +218,22 @@ function pbar(items){const s=stats(items);return `<div class="pbar"><i class="m"
 
 /* ===== tasks: unit.tasks (new format) or adapter from unit.q ===== */
 const CD=typeof CARDS!=="undefined"?CARDS:{};
+function wordCardShort(id){const it=ITEM[id],d=CD[id];if(!it)return"";const ex=d&&d.ex?d.ex[0]:"";return `<details class="wc"><summary><b>${esc(it.en)}</b> · ${esc(it.ua)}${d&&d.nu?`<div class="sm mut" style="margin-top:4px">💡 ${esc(d.nu)}</div>`:""}${ex?`<div class="sm" style="margin-top:4px">${esc(ex)} ${spk(ex)}</div>`:""}<span class="sm" style="color:var(--a)">Більше: сполучення, синоніми, помилки ▾</span></summary>${wordCard(id).replace(/^<div class="wc">/,'<div>')}</details>`}
 function wordCard(id,full){const it=ITEM[id],d=CD[id];if(!it)return"";const ex=d?d.ex:(exampleFor(id)?[exampleFor(id)]:[]);
- return `<div class="wc"><div class="hd">${esc(it.en)} ${spk(it.en)}</div><div>${esc(it.ua)}</div><div class="sm mut">${esc(it.def)}</div>
+ return `<div class="wc"><div class="hd">${esc(it.en)} ${spk(it.en)}</div>${d&&d.st?`<div class="sm mut">наголос: <b>${esc(d.st)}</b></div>`:""}<div>${esc(it.ua)}</div><div class="sm mut">${esc(it.def)}</div>
  ${d&&d.nu?`<div class="nu">💡 ${esc(d.nu)}</div>`:""}
  ${ex.length?`<h5>Приклади</h5><ul>${ex.map(e=>`<li>${/<b>/.test(e)?e:esc(e)} ${spk(e.replace(/<[^>]+>/g,""))}</li>`).join("")}</ul>`:""}
  ${d&&d.co?`<h5>З чим уживається</h5><ul>${d.co.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:""}
  ${full!==false&&d&&d.syn?`<h5>Схожі слова — у чому різниця</h5><ul>${d.syn.map(x=>`<li><b>${esc(x[0])}</b> — ${esc(x[1])}</li>`).join("")}</ul>`:""}
  ${d&&d.x?`<div class="x">⚠️ ${esc(d.x)}</div>`:""}</div>`}
 function recallCard(id,cue){const it=ITEM[id];if(!it)return null;const cx=(CTX[id]||[]);const d=CD[id];
+ if(d&&d.g2&&cue==="g2")return{id:id+"-g2",level:1,ui:"type",unit:it.unit,items:[id],lab:"Яка фраза пропущена? Напиши з пам’яті",prompt:d.g2,accept:d.a2||d.a,hints:["🇺🇦 "+it.ua,it.def],recall:1};
  if(d&&d.g&&cue!=="ua")return{id:id+"-g",level:1,ui:"type",unit:it.unit,items:[id],lab:"Яка фраза пропущена? Напиши з пам’яті",prompt:d.g,accept:d.a,hints:["🇺🇦 "+it.ua,it.def],recall:1};
  if(cue==="ctx"&&cx.length){const k=cx[Math.floor(Math.random()*cx.length)];return{id:id+"-ctx"+Math.random().toString(36).slice(2,6),level:1,ui:"type",unit:it.unit,items:[id],lab:"Встав фразу в контекст",prompt:k.prompt,accept:k.accept,hints:["🇺🇦 "+it.ua],why:`${it.en} — ${it.ua}`,recall:1}}
  if(cue==="def")return{id:id+"-def",level:1,ui:"type",unit:it.unit,items:[id],lab:"Яка це фраза? Напиши з пам’яті",prompt:it.def,accept:[it.en],hints:["🇺🇦 "+it.ua],why:it.ua,recall:1};
  return{id:id+"-ua",level:1,ui:"type",unit:it.unit,items:[id],lab:"Як це англійською? Напиши з пам’яті",prompt:it.ua,accept:[it.en],hints:[it.def],why:it.def,recall:1}}
 function autoFlips(u){const out=[];u.items.forEach(it=>{out.push(recallCard(it.id,"ua"));if(CD[it.id]&&CD[it.id].g)out.push(recallCard(it.id,"g"));else if((CTX[it.id]||[]).length)out.push(recallCard(it.id,"ctx"))});return out}
-function cueFor(id){const m=ST.m[id]||0,c=(CTX[id]||[]).length;if(CD[id]&&CD[id].g)return m%2?"ua":"g";return m%2&&c?"ctx":"ua"}
+function cueFor(id){const m=ST.m[id]||0,c=(CTX[id]||[]).length;if(CD[id]&&CD[id].g)return m%3===1&&CD[id].g2?"g2":(m%3===2?"ua":"g");return m%2&&c?"ctx":"ua"}
 function exampleFor(id){if(CD[id]&&CD[id].ex)return esc(CD[id].ex[0]);const k=(CTX[id]||[])[0];if(!k)return"";return k.prompt.replace(/\s*\([^)]*\)\s*$/,"").replace(/_{2,}/,`<b>${esc(k.accept[0])}</b>`)}
 function cleanHints(c){const p=String(c.prompt||"").toLowerCase();const a=String((c.accept||[])[0]||"");let hs=(c.hints||[]).filter(x=>{const t=String(x).replace(/^🇺🇦\s*/,"").toLowerCase().trim();return t&&!p.includes(t)});if(a&&c.ui==="type"){const w=a.split(" ");const pat=w.map(x=>x[0]+"_".repeat(Math.max(1,x.length-1))).join(" ");const first=w.length>1?w[0]+" "+w.slice(1).map(x=>x[0]+"_".repeat(Math.max(1,x.length-1))).join(" "):a.slice(0,Math.ceil(a.length/2))+"…";const lad=["Кількість слів і перші літери: "+pat,"Перше слово: "+first];hs=hs.filter(x=>!/_{2,}|…/.test(x));hs=[...hs,...lad].slice(0,3)}return hs}
 function hintsFor(it,a){const fl=String(a).split(" ").map(w=>w[0]+"…").join(" ");return[it?("🇺🇦 "+it.ua):"",`Починається так: ${fl}`].filter(Boolean)}
@@ -298,22 +325,25 @@ function bindTeacher(){const f=ST.f,re=()=>{save();home()};
  $("#tgo").onclick=()=>{const ff=Object.assign({},f,{units:f.units.length?f.units:[UNITS[0].u]});start(buildSession(ff,ST.n||10),"Сесія",ff)}}
 
 /* ===== session ===== */
-function withIntros(cards){const out=[],intro=new Set(),late=[];cards.forEach(c=>{if(PRODUCTIVE.has(c.ui))c.items.forEach(id=>{if(ITEM[id]&&!ST.seen[id]&&!intro.has(id)){intro.add(id);out.push({id:"in-"+id,level:1,ui:"intro",items:[id]});late.push(id)}});out.push(c)});
- late.forEach(id=>{const r=recallCard(id,CD[id]&&CD[id].g?"g":"ua");if(r)out.push(r)});return out}
+function withIntros(cards){return cards}
 function start(cards,title,f){if(!cards.length){alert("Немає карток для цих налаштувань.");return}cards=withIntros(cards);S={cards,i:0,title,f,res:[],newIds:new Set(),touched:new Set(),start:{},retry:{}};cards.forEach(c=>c.items.forEach(id=>{if(S.start[id]===undefined)S.start[id]=mast(id)}));card()}
 function stepsHtml(lv){const lvls=new Set(S.cards.map(c=>c.level));return `<div class="steps">${LV.map((l,i)=>`<span class="${i+1===lv?"c":(lvls.has(i+1)&&i+1<lv?"d":"")}"></span>`).join("")}</div><div class="steps-l">${LV.map(l=>`<span>${l}</span>`).join("")}</div>`}
 function card(){const c=S.cards[S.i];window.scrollTo(0,0);const L=c.level-1;
  app.innerHTML=`<div class="top"><button class="back" id="x">✕</button><div class="prog" style="flex:1;margin:0"><i style="width:${S.i/S.cards.length*100}%"></i></div><span class="mut sm">${S.i+1}/${S.cards.length}</span></div>
- <div class="meta"><span class="lvchip" style="background:${LVC[L]}1a;color:${LVC[L]}">${LVI[L]} ${c.level} · ${LV[L]}</span><span class="sm">${esc(S.title)}</span></div><div class="card" id="cd"></div><div id="fb"></div>`;
+ <div class="meta"><span class="sm mut">${esc(S.title)}</span></div><div class="card" id="cd"></div><div id="fb"></div>`;
  $("#x").onclick=()=>{if(confirm("Вийти з сесії?"))home()};
  (R[c.ui]||R.flip)(c,$("#cd"),done)}
 function done(ok,hint,fbHtml){const c=S.cards[S.i];if(c.ui==="intro"||c.ui==="gen"){c.items.forEach(id=>{if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1;ST.due[id]=addDays(0)}S.touched.add(id)});ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;save();next();return}S.res.push(ok);ST.days=ST.days||{};ST.days[today()]=(ST.days[today()]||0)+1;const cd=$('#cd');if(cd){cd.classList.remove('pop','shake');void cd.offsetWidth;cd.classList.add(ok?'pop':'shake')}const before=c.items.map(id=>mast(id));
- c.items.forEach(id=>{if(!ITEM[id])return;if(!ST.seen[id]){S.newIds.add(id);ST.seen[id]=1}S.touched.add(id);credit(id,ok,hint,c.ui);
-  if(!ok&&(S.retry[id]||0)<2){S.retry[id]=(S.retry[id]||0)+1;const r=recallCard(id,c.id.endsWith("-ua")?(CD[id]&&CD[id].g?"g":((CTX[id]||[]).length?"ctx":"ua")):"ua");if(r)S.cards.splice(Math.min(S.i+4,S.cards.length),0,r)}});save();
+ c.items.forEach(id=>{if(!ITEM[id])return;const first=!ST.seen[id];if(first){S.newIds.add(id);ST.seen[id]=1;if(ok&&!hint&&PRODUCTIVE.has(c.ui))S.known=(S.known||0)+1}S.touched.add(id);credit(id,ok,hint,c.ui,first);
+  if(!ok&&(S.retry[id]||0)<2){S.retry[id]=(S.retry[id]||0)+1;const alt=c.id.endsWith("-g")?(CD[id]&&CD[id].g2?"g2":"ua"):(CD[id]&&CD[id].g?(c.id.endsWith("-ua")?"g":"g2"):((CTX[id]||[]).length&&c.id.endsWith("-ua")?"ctx":"ua"));const r=recallCard(id,alt);if(r)S.cards.splice(Math.min(S.i+4,S.cards.length),0,r)}});save();
  const fb=$("#fb");fb.innerHTML=fbHtml||(ok?`<div class="fb ok">✓ Правильно${hint?" (з підказкою)":""}</div>`:"");
  const nx=[S.i+1<S.cards.length?"Далі →":"Підсумок",next];
- if(c.items.length===1&&ITEM[c.items[0]])fb.insertAdjacentHTML("beforeend",wordCard(c.items[0]));if(ok&&c.ui==="type")speak(c.accept[0]);
+ if(c.items.length===1&&ITEM[c.items[0]])fb.insertAdjacentHTML("beforeend",ok?wordCardShort(c.items[0]):wordCard(c.items[0]));if(ok&&c.ui==="type")speak(c.accept[0]);
  if(!ok&&c.ui==="type"&&c.accept&&c.accept.length){fb.insertAdjacentHTML("beforeend",`<div class="rt"><label class="sm">✍️ Напиши правильний варіант сама — так він краще закріпиться</label><input type="text" id="rt" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`);
+  fb.insertAdjacentHTML("beforeend",`<button class="btn l w" id="mine" style="margin-top:8px">🙋 Мій варіант теж правильний</button>`);
+  $("#mine").onclick=()=>{const v=($("#ti")||{}).value||"";ST.flags=ST.flags||[];ST.flags.unshift({d:addDays(0),id:c.items[0],q:String(c.prompt).replace(/<[^>]+>/g,""),a:v,exp:c.accept[0]});ST.flags=ST.flags.slice(0,60);
+   S.res[S.res.length-1]=true;c.items.forEach(id=>{ST.m[id]=Math.max(ST.m[id]||0,1);ST.due[id]=addDays(1)});S.cards=S.cards.filter((x,k)=>k<=S.i||!(x.recall&&x.items[0]===c.items[0]));save();notify("🙋 Яна оскаржує відповідь","«"+v+"» замість «"+c.accept[0]+"»\n"+String(c.prompt).replace(/<[^>]+>/g,""));
+   $("#mine").outerHTML=`<div class="fb ok">Зараховано. Відповідь пішла викладачці на перевірку — якщо вона погодиться, додамо її як правильну.</div>`;const rr=$(".rt");if(rr)rr.remove();bar([nx])};
   bar([nx]);const b=$("#barIn button");b.disabled=true;const rt=$("#rt");rt.focus();rt.oninput=()=>{const m=matchAny(c.accept,rt.value)==="exact";b.disabled=!m;rt.style.borderColor=m?"var(--ok)":""};rt.onkeydown=e=>{if(e.key==="Enter"&&!b.disabled)next()};return}
  bar([nx])}
 function next(){S.i++;if(S.i<S.cards.length)card();else summary()}
@@ -328,7 +358,7 @@ R.gen=(c,el,fin)=>{const its=c.gen.map(i=>ITEM[i]);const core=it=>alts(it.en)[0]
  el.innerHTML=`<div class="sm mut">🎨 Фінал · використай у своєму житті</div><div class="prompt">Напиши 1–2 речення про себе, роботу або цей тиждень з обома фразами:</div><div class="chips">${its.map(it=>`<span class="chip on">${esc(it.en)}</span>`).join("")}</div><textarea id="gt" rows="4" style="width:100%;margin-top:10px" placeholder="Напиши тут… потім прочитай уголос"></textarea><div id="gm" class="sm" style="margin-top:6px"></div><div class="how">Речення збережеться — викладачка побачить його і розбере на уроці.</div>`;
  const go=()=>{const v=$("#gt").value.trim(),lv=v.toLowerCase();if(v.split(/\s+/).length<6){$("#gm").innerHTML="Трохи довше — хоча б одне повне речення.";return}
   const miss=its.filter(it=>!core(it).every(w=>lv.includes(w)));if(miss.length){$("#gm").innerHTML="Не бачу фрази: <b>"+miss.map(x=>esc(x.en)).join(", ")+"</b>";return}
-  ST.gen.unshift({d:addDays(0),t:v,i:c.gen});ST.gen=ST.gen.slice(0,40);fin(true,true)};
+  const notes=autoCheck(v);if(!c._saved){c._saved=1;ST.gen.unshift({d:addDays(0),t:v,i:c.gen})}else ST.gen[0].t=v;ST.gen=ST.gen.slice(0,40);notify("Свої речення",v);save();if(notes.length&&!c._shown){c._shown=1;$("#gm").innerHTML=`<div class="fb no"><b>Збережено. Автоперевірка — подивись:</b><ul style="margin:6px 0 0 18px;padding:0">${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>Можеш виправити й зберегти ще раз або йти далі.</div>`;bar([["Виправила — зберегти",go],["Далі →",()=>fin(true,true),"l"]]);return}fin(true,true)};
  bar([["Зберегти",go]])};
 R.flip=(c,el,fin)=>{el.innerHTML=`<div class="sm mut">${c.auto?(c.id.endsWith("-ua")?"Як це англійською?":"Яка це фраза?"):"Скажи вголос, потім перевір"}</div><div class="prompt big">${rich(c.prompt)}</div><div class="ans" id="an" hidden><div class="big" style="color:var(--a)">${rich(c.answer)} ${spk(c.answer)}</div>${c.note?`<div class="mut">${rich(c.note)}</div>`:""}</div>`;
  bar([["Показати",()=>{$("#an").hidden=false;speak(c.answer);bar([["✗ Ще раз",()=>{S.cards.push(Object.assign({},c));fin(false,false,`<div class="fb no">Повернемо цю картку в кінці сесії.</div>`)},"r"],["✓ Знаю",()=>fin(true,false),"g"]])}]])};
@@ -382,10 +412,14 @@ R.mark=(c,el,fin)=>{const toks=c.text.split(/\s+/).filter(Boolean);const clean=w
   fin(ok,false,`<div class="fb ${ok?"ok":"no"}">${ok?"✓ Усе знайдено!<br>":""}${fbs.join("<br>")}${extra?"<br>Червоним — зайві виділення.":""}</div>`)}]])};
 R.open=(c,el,fin)=>{
  const use=c.use||[];
- el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><p class="mut sm">Практика з опорою. За це завдання немає автоматичного бала.</p>${use.length?`<div class="chips">${use.map(u=>`<span class="chip">${esc(u)} ${spk(u)}</span>`).join("")}</div>`:""}<textarea id="ta" placeholder="Скажи вголос або запиши свою відповідь…" aria-label="Чернетка відповіді"></textarea>`;
+ el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><p class="mut sm">Напиши відповідь — автоперевірка підсвітить твої типові помилки, а викладачка побачить текст.</p>${use.length?`<div class="chips">${use.map(u=>`<span class="chip">${esc(u)} ${spk(u)}</span>`).join("")}</div>`:""}<textarea id="ta" placeholder="Скажи вголос або запиши свою відповідь…" aria-label="Чернетка відповіді"></textarea>`;
  const ta=$("#ta"),fb=$("#fb");
- function practice(){ta.disabled=false;fb.innerHTML="";bar([["Показати зразок",feedback],["Пропустити",next,"l"]]);}
- function feedback(){ta.disabled=true;fb.innerHTML=`<div class="card ck"><b>Перевір свою відповідь</b>${(c.checklist||[]).map(x=>`<label><input type="checkbox"> ${rich(x)}</label>`).join("")}</div>${c.model?`<div class="fb ok"><b>Один можливий варіант:</b> ${rich(c.model)} ${spk(c.model)}</div>`:""}`;
+ function practice(){ta.disabled=false;fb.innerHTML="";bar([["Перевірити й зберегти",feedback],["Пропустити",next,"l"]]);}
+ function feedback(){const v=ta.value.trim();if(v.split(/\s+/).length<4){fb.innerHTML=`<div class="fb no">Напиши хоча б одне повне речення — його побачить викладачка.</div>`;return}ta.disabled=true;
+ const notes=autoCheck(v),lv=v.toLowerCase(),miss=use.filter(u=>!alts(u)[0].toLowerCase().split(/\s+/).filter(w=>w.length>3&&!OPTW.has(w)).every(w=>lv.includes(w.slice(0,4))));saveOpen(c,v);
+ fb.innerHTML=`${notes.length?`<div class="fb no"><b>Автоперевірка — подивись уважно:</b><ul style="margin:6px 0 0 18px;padding:0">${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`:`<div class="fb ok">Автоперевірка не знайшла твоїх типових помилок 👍 (але вона ловить не все)</div>`}
+ ${miss.length?`<div class="fb no">Не бачу фраз: <b>${miss.map(esc).join(", ")}</b></div>`:""}
+ <div class="card ck"><b>Перевір сама — 3 твої головні пастки</b><label><input type="checkbox"> <span>Кожне речення закінчене (є підмет, дієслово і крапка)</span></label><label><input type="checkbox"> <span>У розповіді один час: was / went / walked, без «I'm going»</span></label><label><input type="checkbox"> <span>Прийменники в чанках як у словнику (addicted to, in the background)</span></label></div><div class="sm mut">✅ Відповідь збережена — викладачка її бачить.</div>${c.model?`<div class="fb ok"><b>Один можливий варіант:</b> ${rich(c.model)} ${spk(c.model)}</div>`:""}`;
  bar([["Спробувати ще раз",()=>{practice();ta.focus()},"l"],["Далі →",()=>{S.openDone=(S.openDone||0)+1;next()}]]);}
  practice();
 };
@@ -395,7 +429,7 @@ function summary(){const ok=S.res.filter(Boolean).length,tot=S.res.length;const 
  const learned=[...S.touched].filter(id=>mast(id)>=3&&(S.start[id]||0)<3);const up=[...S.touched].filter(id=>mast(id)>(S.start[id]||0)).length;const st=streak();
  app.innerHTML=`<h1>Підсумок практики</h1>
  <div class="sumhero">${tot?ring(ok,0,tot,104,"light","правильно"):""}<div><div class="big">${tot?`${ok} з ${tot}`:"Відкрита практика"}</div><div class="mut">${tot?"правильних відповідей у закритих вправах":"У цій сесії немає закритих вправ."}${S.openDone?` · відкритих вправ зі звіркою: ${S.openDone}`:""}</div>
-  <div>${up?`<span class="badge">⬆ ${up} ${up===1?"чанк":"чанків"} підросли</span>`:""}${learned.length?`<span class="badge">✅ +${learned.length} натреновано</span>`:""}${st?`<span class="badge" style="background:#fff4cc;color:#7a5a00">🔥 ${st} ${st===1?"день":"днів"} поспіль</span>`:""}</div></div></div>
+  <div>${up?`<span class="badge">⬆ ${up} ${up===1?"чанк":"чанків"} підросли</span>`:""}${learned.length?`<span class="badge">✅ +${learned.length} натреновано</span>`:""}${S.known?`<span class="badge">💪 ${S.known} вже знала — повторимо через 2 тижні</span>`:""}${st?`<span class="badge" style="background:#fff4cc;color:#7a5a00">🔥 ${st} ${st===1?"день":"днів"} поспіль</span>`:""}</div></div></div>
  ${nw.length?`<h2>Нові чанки (${nw.length})</h2><div class="list">${nw.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${itemDots(id)}${spk(ITEM[id].en)}</div>`).join("")}</div>`:""}
  ${rev.length?`<h2>На повтор (${rev.length})</h2><div class="list">${rev.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${itemDots(id)}${spk(ITEM[id].en)}</div>`).join("")}</div>`:`<p class="mut">Усі чанки цієї сесії засвоєні 🎉</p>`}${foot()}`;
  const f=S.f;bar([["Ще 5",()=>start(f?buildSession(f,5):reviewSession(5),S.title,f),"l"],["Готово",()=>{f&&f.units&&f.units.length===1?unitScreen(f.units[0]):home()}]])}
