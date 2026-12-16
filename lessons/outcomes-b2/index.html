@@ -104,6 +104,7 @@ textarea{min-height:140px}
 .lesson .prompt{font-size:36px}.lesson .big{font-size:46px}.lesson .opt{font-size:26px}.lesson .ans{font-size:28px}
 footer{font-size:12px;color:var(--mut);text-align:center;margin:30px 0 10px}
 .back{border:0;background:none;color:var(--ink);font-weight:700;min-height:44px;cursor:pointer;padding:0}
+[hidden]{display:none!important}
 </style></head><body>
 <div class="app" id="app"></div>
 <div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
@@ -196,13 +197,13 @@ function home(){S=null;const q=queue().length;const T=ST.role==="teacher";const 
  ${T?teacherPanel():""}
  <h2>Юніти</h2><div class="ugrid">${UNITS.map(u=>{const x=stats(u.items);return `<button class="uc" data-u="${u.u}"><span class="e">${UE[u.u]||"📘"}</span><span class="no">Unit ${u.u}</span><span class="nm">${esc(u.title)}</span>${pbar(u.items)}<span class="pc">${x.m} з ${x.t} натреновано</span></button>`}).join("")}</div>
  <div class="row2"><button class="btn l" id="dict">📖 Словник</button><button class="btn l" id="les">🖥 Режим уроку</button></div>
-  ${speakingLink()}
+  ${speakingLink()}<button class="btn l w" id="scMenu" style="margin-top:8px">Обрати розмовну ситуацію</button>
  ${voicePicker()}${foot()}`;
  bar(null);
  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ST.role=b.dataset.r;save();home()});
  $("#rev").onclick=()=>start(reviewSession(10),"Повтор");
  app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(T){ST.f.units=[+b.dataset.u];save()}unitScreen(+b.dataset.u)});
- $("#dict").onclick=()=>dict();$("#les").onclick=()=>lessonMode();bindSpeaking(home);
+ $("#dict").onclick=()=>dict();$("#les").onclick=()=>lessonMode();bindSpeaking(home);$("#scMenu").onclick=()=>openScenarioMenu(home);
  const vs=$("#vsel");if(vs){vs.onchange=()=>{ST.voice=vs.value;save();speak("a gripping story")};$("#vtest").onclick=()=>speak("I burst into tears at the end.")}
  if(T)bindTeacher()}
 function unitScreen(n){const u=UNITS.find(x=>x.u===n);const s=stats(u.items);const T=TASKS[n];window.scrollTo(0,0);
@@ -212,12 +213,12 @@ function unitScreen(n){const u=UNITS.find(x=>x.u===n);const s=stats(u.items);con
  <div class="parts">${parts}</div>
  <button class="btn w" id="mix" style="margin:8px 0">▶ Почати · Мікс 10 карток</button>
  <h2>Або обери рівень</h2><div class="lvls">${LV.map((l,i)=>{const c=T.filter(t=>t.level===i+1).length;return `<button class="lvl" data-l="${i+1}" ${c?"":"disabled style='opacity:.45'"}><span class="ic" style="background:${LVC[i]}1f;color:${LVC[i]}">${LVI[i]}</span><span class="t"><b>${i+1} · ${l}</b><span class="sm mut">${c} ${c===1?"завдання":"завдань"}</span></span><span class="go">›</span></button>`}).join("")}</div>
- <div class="row2"><button class="btn l" id="ud">📖 Словник юніту</button><button class="btn l" id="ul">🖥 Урок з юніту</button></div>${n===1?speakingLink():""}${foot()}`;
+ <div class="row2"><button class="btn l" id="ud">📖 Словник юніту</button><button class="btn l" id="ul">🖥 Урок з юніту</button></div>${n===1?speakingLink():""}<button class="btn l w" id="scMenu" style="margin-top:8px">Розмовна ситуація цього юніту</button>${foot()}`;
  bar(null);$("#bk").onclick=home;
  const f=lv=>({units:[n],part:"",lvl:lv,type:"all"});
  $("#mix").onclick=()=>start(buildSession(f("mix"),ST.n||10),"Unit "+n,f("mix"));
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>start(buildSession(f(b.dataset.l),ST.n||10),"Unit "+n+" · "+LV[b.dataset.l-1],f(b.dataset.l)));
- bindSpeaking(()=>unitScreen(n));$("#ud").onclick=()=>dict(n);$("#ul").onclick=()=>{ST.f=Object.assign({},ST.f,{units:[n],part:""});save();lessonMode()}}
+ bindSpeaking(()=>unitScreen(n));$("#scMenu").onclick=()=>openScenarioMenu(()=>unitScreen(n),n);$("#ud").onclick=()=>dict(n);$("#ul").onclick=()=>{ST.f=Object.assign({},ST.f,{units:[n],part:""});save();lessonMode()}}
 function voicePicker(){if(!VOICES.length)loadVoices();if(!VOICES.length)return `<div class="sm mut" style="margin:-4px 0 8px">🔊 Англійський голос не знайдено — натисни 🔊 на будь-якій картці, і я підкажу, як його додати.</div>`;const cur=bestVoice();
  return `<label class="sm mut" for="vsel">🔊 Голос озвучення</label><div style="display:flex;gap:8px;margin:4px 0 8px"><select id="vsel">${VOICES.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select><button class="btn l" id="vtest" style="min-width:56px">▶</button></div>`}
 function teacherPanel(){const f=ST.f;const us=new Set(f.units);const parts=[...new Set(UNITS.filter(u=>!us.size||us.has(u.u)).flatMap(u=>Object.keys(u.parts)))].sort();
@@ -379,6 +380,38 @@ function showSpeaking(step,back){
   if(step===2){if(!ST.transferU1?.date||ST.transferU1.reviewed)ST.transferU1={date:today(),reviewed:false};}
   else{ST.transferU1.reviewed=true;}
   save();back();
+ }]]);
+}
+
+
+/* ===== Choose a speaking scenario ===== */
+const SPEAK_SCENARIOS=[[1,"A perfect society?",[9,13,24],"Your book club wants a story about a society that seems perfect at first. Recommend a book, film or series, real or invented. Say why the story is worth sticking with, without spoiling it.","I’m in the mood for something hopeful. Would you still recommend it, or would you pick something else?"],[2,"Save it or start again?",[1,2,3,4],"A town can restore an old station or replace it with housing. You’re on the council. Make a recommendation and explain what the town would gain and lose.","The station is much older than we thought, but restoring it would leave little money for housing. What would you vote for now?"],[3,"The repair café",[1,2,5],"Your neighbourhood is running a repair café. Somebody arrives with a jacket that has split at the seam and a bag of unused clothes. Explain what you’d fix and what you’d do with the rest.","We have just one volunteer and ten minutes. What gets priority, and what do you tell the visitor?"],[4,"More tourists, better town?",[3,4,5,6],"A small town wants more visitors. Hotels want a festival and residents want better buses. Recommend where the town should spend its limited budget first.","The council says the festival would be faster to organise, but local shops say the paperwork is putting them off. Revise your proposal."],[5,"Make sport less intimidating",[1,2,4,6],"Help a friend choose between entering a beginner race and joining a relaxed weekend activity. Explain what their first session could look like and suggest a plan they’d actually keep.","They want to take part with a friend but hate feeling exhausted in front of people. Change one part of the plan."],[6,"The rental isn’t as advertised",[3,4,5,6],"You arrive at a rural holiday rental. The kitchen is unclean, it’s far from town, and the promised gym is closed. Call the host, explain the main problem and ask for a specific solution.","The host offers to clean tomorrow, but can’t reopen the gym. Would you stay, ask for a discount, or move? Explain your decision politely."],[7,"Wait it out or turn back?",[1,3,4,5,6],"You’re in charge of a group walk. Visibility drops and strong winds have brought a tree down across your route. Explain what changed and make a decision about the outing.","The wind has weakened, but you still can’t see far ahead. What would have to change before you continue?"],[8,"What do we actually know?",[1,2,3,5],"A local news editor has footage of somebody entering a closed shop. A witness says something was stolen, but the shop owner hasn’t checked. Give a careful update that separates fact from allegation.","The footage turns out to be a day older than the alleged theft. What do you remove or correct before publishing?"],[9,"A new role, too much work",[1,2,4,5],"A colleague is considering leaving a new job. They like the work but they’re behind on everything. Suggest one change to try before making a decision and show how they could ask their manager for it.","Nobody else can take over this week. Give a realistic short-term plan, and say what would make you reconsider staying."],[10,"One evening, two different plans",[1,2,3,5,6],"Help two friends plan a reunion. One wants a big night out; the other hasn’t seen the group in years and wants time to talk. Suggest a plan both could enjoy.","The quiet venue closes at nine. Keep both friends in the plan and make a new suggestion."],[11,"At the rental desk",[1,2,3,5,6],"You rented a bike. The chain came off and you noticed a dent that wasn’t on the form. Tell the rental staff what happened, ask what the insurance covers, and clarify what will happen to the deposit.","They say the dent may have been there already, but they need time to check. Ask what they can confirm today and agree on the next step."],[12,"Describe the problem clearly",[1,2,3,5],"Role-play a routine consultation about a fictional person who gets a mild rash after trying a new product. Describe the pattern, share any relevant background and ask what information to bring. Don’t give medical advice.","They used two new products on the same day. Explain what you know and what you’re not sure about."],[13,"A change that affects everyone",[4,5,6],"A friend got a place on a course in another city. It could open doors, but the regular journey is long. Help them compare staying put with moving, and say what information they need before deciding.","The course now requires evening classes three days a week. Which option looks more realistic, and why?"],[14,"A weekend on a fixed budget",[2,3,4,5,6],"You have a fixed imaginary budget for a weekend abroad. Explain what you’d set aside for travel and meals, and what you’d check before taking out cash in another currency.","The nearest cash machine adds a fee and the hotel asks for cash. Explain what you’d change without increasing the budget."],[15,"Show someone how to make it",[2,3,4,5],"Explain how to make a simple dish you know or invent. Give the important steps in a useful order and tell the listener what to look for as they cook.","The listener doesn’t own a blender and only has fifteen minutes. Adapt the recipe and explain what you’re leaving out."],[16,"Save time without a new tool",[2,3,4,5,6],"Your team keeps losing track of requests during busy weeks. Pitch one small change and explain how you’d tell whether it worked.","A teammate says there’s no time to learn another tool. Adapt your proposal and agree on a trial they can actually do."]];
+function openScenarioMenu(back,unit){
+ window.scrollTo(0,0);
+ const rows=unit?SPEAK_SCENARIOS.filter(c=>c[0]===unit):SPEAK_SCENARIOS;
+ app.innerHTML=`<div class="top"><button class="back" id="scBack">← Назад</button></div>
+ <h1>Обери розмовну ситуацію</h1><p class="mut">Почни з будь-якої теми. Однієї ситуації достатньо для короткої практики. Можна відповідати з вигаданим прикладом.</p>
+ <div class="ugrid">${rows.map(([n,title])=>`<button class="uc" data-scenario="${n}"><span class="no">Unit ${n} · ${esc(UNITS.find(u=>u.u===n).title)}</span><span class="nm">${esc(title)}</span></button>`).join("")}</div>`;
+ bar(null);
+ $("#scBack").onclick=back;
+ app.querySelectorAll("[data-scenario]").forEach(b=>b.onclick=()=>openScenario(+b.dataset.scenario,()=>openScenarioMenu(back,unit)));
+}
+function openScenario(n,back){
+ const [,title,ids,prompt,reply]=SPEAK_SCENARIOS.find(c=>c[0]===n);
+ const support=ids.map(i=>ITEM[`u${n}-${String(i).padStart(2,"0")}`]);
+ window.scrollTo(0,0);
+ app.innerHTML=`<div class="top"><button class="back" id="scBack">← До вибору</button><span class="mut sm">Unit ${n}</span></div>
+ <div class="card" style="margin-top:12px"><h1>${esc(title)}</h1><p>${esc(prompt)}</p>
+ <p class="mut sm">Спочатку відповідай вголос. Орієнтир: 45–60 секунд. Якщо потрібна опора, відкрий її.</p>
+ <button class="btn l" id="scHelp" aria-expanded="false">Показати фрази</button>
+ <div class="chips" id="scPhrases" hidden>${support.map(i=>`<span class="chip">${esc(i.en)} ${spk(i.en)}</span>`).join("")}</div>
+ <div class="fb" id="scResponse" hidden><b>Нова умова</b><p>${esc(reply)}</p><span class="mut sm">Дай нову відповідь без списку фраз.</span></div></div>
+ <details class="card" id="scCheck" hidden style="margin-top:12px"><summary>Після розмови</summary><p>Чи ти вирішила задачу і чи відреагувала на нову умову? Яку фразу згадала сама, а яку побачила в підказці? Інша вдала відповідь також підходить. Автоматичної оцінки немає.</p></details>`;
+ $("#scBack").onclick=back;
+ $("#scHelp").onclick=()=>{$("#scPhrases").hidden=false;$("#scHelp").setAttribute("aria-expanded","true");$("#scHelp").hidden=true;};
+ bar([["Відкрити нову умову",()=>{
+  $("#scHelp").hidden=true;$("#scPhrases").hidden=true;$("#scResponse").hidden=false;
+  bar([["Я відповіла",()=>{$("#scCheck").hidden=false;$("#scCheck").open=true;bar([["Обрати іншу ситуацію",back,"l"]]);}]]);
  }]]);
 }
 
