@@ -11,6 +11,7 @@ button{font:inherit;color:inherit}
 .app{max-width:760px;margin:0 auto;padding:14px 16px 8px}
 .intro .en{font:700 30px/1.2 "Bricolage Grotesque",sans-serif;color:var(--a);margin:6px 0}.intro .ex{background:#f6f8fb;border-left:3px solid var(--a);padding:8px 12px;border-radius:8px;margin:10px 0}
 .wc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;text-align:left;font-size:16px}.wc .hd{font:700 24px/1.2 "Bricolage Grotesque",sans-serif;color:var(--a)}.wc h5{margin:12px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.wc ul{margin:0;padding-left:18px}.wc li{margin:2px 0}.wc .nu{background:#f6f8fb;border-radius:10px;padding:8px 10px;margin-top:8px}.wc .x{color:#9b2c2c;background:#fdf0ef;border-radius:10px;padding:6px 10px;margin-top:8px}.lesson .wc{font-size:22px}.lesson .wc .hd{font-size:36px}
+.mcue{background:#f6f8fb;border-left:3px solid var(--a);border-radius:8px;padding:8px 12px;margin:-2px 0 12px;font-size:15.5px}.lesson .mcue{font-size:22px}
 .rt{margin-top:10px}.rt input{width:100%}.how{font-size:13.5px;color:var(--mut);margin:6px 2px 0}
 h1{font-size:28px;line-height:1.15;margin:6px 0 4px;font-weight:700;letter-spacing:-.01em}h2{font-size:19px;margin:22px 0 10px;font-weight:700}
 .mut{color:var(--mut)}.sm{font-size:14px}
@@ -219,6 +220,8 @@ function pbar(items){const s=stats(items);return `<div class="pbar"><i class="m"
 
 /* ===== tasks: unit.tasks (new format) or adapter from unit.q ===== */
 const CD=typeof CARDS!=="undefined"?CARDS:{};
+function meaningCue(c){if(!c||c.items.length!==1||!/_{3,}/.test(String(c.prompt||"")))return null;const it=ITEM[c.items[0]];if(!it)return null;const p=String(c.prompt).toLowerCase();if(p.includes(String(it.ua).toLowerCase()))return null;
+ return{raw:[it.ua,it.def],html:`<div class="mcue">🔎 Значення: <b>${esc(it.def)}</b> <span class="mut">· ${esc(it.ua)}</span></div>`}}
 function wordCardShort(id){const it=ITEM[id],d=CD[id];if(!it)return"";const ex=d&&d.ex?d.ex[0]:"";return `<details class="wc"><summary><b>${esc(it.en)}</b> · ${esc(it.ua)}${d&&d.nu?`<div class="sm mut" style="margin-top:4px">💡 ${esc(d.nu)}</div>`:""}${ex?`<div class="sm" style="margin-top:4px">${esc(ex)} ${spk(ex)}</div>`:""}<span class="sm" style="color:var(--a)">Більше: сполучення, синоніми, помилки ▾</span></summary>${wordCard(id).replace(/^<div class="wc">/,'<div>')}</details>`}
 function wordCard(id,full){const it=ITEM[id],d=CD[id];if(!it)return"";const ex=d?d.ex:(exampleFor(id)?[exampleFor(id)]:[]);
  return `<div class="wc"><div class="hd">${esc(it.en)} ${spk(it.en)}</div>${d&&d.st?`<div class="sm mut">наголос: <b>${esc(d.st)}</b></div>`:""}<div>${esc(it.ua)}</div><div class="sm mut">${esc(it.def)}</div>
@@ -363,7 +366,7 @@ R.gen=(c,el,fin)=>{const its=c.gen.map(i=>ITEM[i]);const core=it=>alts(it.en)[0]
  bar([["Зберегти",go]])};
 R.flip=(c,el,fin)=>{el.innerHTML=`<div class="sm mut">${c.auto?(c.id.endsWith("-ua")?"Як це англійською?":"Яка це фраза?"):"Скажи вголос, потім перевір"}</div><div class="prompt big">${rich(c.prompt)}</div><div class="ans" id="an" hidden><div class="big" style="color:var(--a)">${rich(c.answer)} ${spk(c.answer)}</div>${c.note?`<div class="mut">${rich(c.note)}</div>`:""}</div>`;
  bar([["Показати",()=>{$("#an").hidden=false;speak(c.answer);bar([["✗ Ще раз",()=>{S.cards.push(Object.assign({},c));fin(false,false,`<div class="fb no">Повернемо цю картку в кінці сесії.</div>`)},"r"],["✓ Знаю",()=>fin(true,false),"g"]])}]])};
-R.type=(c,el,fin)=>{let h=0;el.innerHTML=`${c.lab?`<div class="sm mut">${esc(c.lab)}</div>`:""}<div class="prompt">${rich(c.prompt)}</div><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи відповідь"><div id="hs" class="sm" style="margin-top:8px"></div>`;
+R.type=(c,el,fin)=>{let h=0;const mi=meaningCue(c);if(mi)c.hints=(c.hints||[]).filter(x=>!mi.raw.some(r=>String(x).replace(/^🇺🇦\s*/,"").trim()===r));el.innerHTML=`${c.lab?`<div class="sm mut">${esc(c.lab)}</div>`:""}<div class="prompt">${rich(c.prompt)}</div>${mi?mi.html:""}<input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи відповідь"><div id="hs" class="sm" style="margin-top:8px"></div>`;
  const inp=$("#ti");setTimeout(()=>inp.focus(),50);
  const check=()=>{const v=inp.value;if(!v.trim())return;const mr=matchAny(c.accept,v),ok=!!mr;inp.disabled=true;inp.style.borderColor=ok?"var(--ok)":"var(--no)";
   fin(ok,h>0,ok?`<div class="fb ok">✓ ${mr==="typo"?"Майже: перевір написання — <b>"+esc(c.accept[0])+"</b>":"Правильно"}${h?" (з підказкою — повторимо завтра)":""} ${spk(c.accept[0])}${c.why?`<div class="sm" style="margin-top:4px">${rich(c.why)}</div>`:""}</div>`:wrongFb(c.accept[0],c.why,v))};
@@ -452,7 +455,7 @@ function answerText(c){switch(c.ui){case"flip":return c.answer;case"type":return
  case"pairs":return c.pairs.map(p=>p[0]+" — "+p[1]).join("<br>");case"sort":return c.cards.map(x=>x.t+" → "+c.buckets[x.b]).join("<br>");case"mark":return c.mode==="errors"?c.targets.map(t=>t.wrong+" → "+t.fix).join("<br>"):c.targets.join(" · ");case"open":return c.model;default:return""}}
 function lessonMode(){const f=Object.assign({},ST.f,{units:ST.f.units.length?ST.f.units:[UNITS[0].u]});let cards=f.lvl==="mix"?pickMix(pool(f),40):shuf(pool(f)).slice(0,40);let i=0;
  if(!cards.length){alert("Немає карток для цих налаштувань.");return}
- const draw=()=>{const c=cards[i];let body=`${c.lab?`<div class="mut" style="font-size:20px">${esc(c.lab)}</div>`:""}<div class="prompt">${rich(c.prompt)}</div>`;
+ const draw=()=>{const c=cards[i];let body=`${c.lab?`<div class="mut" style="font-size:20px">${esc(c.lab)}</div>`:""}<div class="prompt">${rich(c.prompt)}</div>${(meaningCue(c)||{}).html||""}`;
   if(c.ui==="single"||c.ui==="multi")body+=c.options.map((o,k)=>`<div class="opt">${String.fromCharCode(65+k)}. ${rich(o.t)}</div>`).join("");
   if(c.ui==="pairs")body+=`<div class="cols"><div>${c.pairs.map(p=>`<div class="pp">${rich(p[0])}</div>`).join("")}</div><div>${shuf(c.pairs).map(p=>`<div class="pp">${rich(p[1])}</div>`).join("")}</div></div>`;
   if(c.ui==="build")body+=`<div class="tiles">${shuf(c.tiles).map(t=>`<span class="tile">${esc(t)}</span>`).join("")}</div>`;
