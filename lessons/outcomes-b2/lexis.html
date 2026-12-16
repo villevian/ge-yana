@@ -105,7 +105,10 @@ body{margin:0;background:var(--paper);padding:0 16px}
 #lx .score{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500;font-size:clamp(48px,5vw + 24px,84px);line-height:1;margin:.25rem 0 .75rem}
 @media (max-width:520px){#lx .li{flex-wrap:wrap}#lx .li button{flex:1 1 100%}}
 </style>
-</head>
+<script>/*good-voice*/(function(){if(!window.speechSynthesis)return;const S=speechSynthesis,orig=S.speak.bind(S);
+const PREF=[/Google US English/i,/Google UK English Female/i,/Microsoft (Aria|Jenny|Sonia|Libby|Ava|Emma).*(Online|Natural)/i,/(Premium|Enhanced|Natural)/i,/^Samantha/i,/^Daniel/i,/^Karen/i,/^Serena/i,/^Moira/i];
+function best(){const vs=S.getVoices().filter(v=>/^en/i.test(v.lang));for(const r of PREF){const v=vs.find(x=>r.test(x.name));if(v)return v}return null}
+S.speak=function(u){const v=best();if(!v)return;u.voice=v;u.lang=v.lang;if(u.rate>0.95)u.rate=0.95;orig(u)};S.getVoices();})();</script></head>
 <body>
 <main id="lx"></main>
 <footer style="max-width:780px;margin:0 auto;padding:0 0 2rem;font:12px/1.5 system-ui,sans-serif;color:#59617A">Vocabulary: Outcomes 3e Upper-Intermediate. Valentyna Hordiienko · Middle Learning Architect</footer>

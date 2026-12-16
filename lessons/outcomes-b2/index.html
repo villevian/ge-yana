@@ -105,7 +105,10 @@ textarea{min-height:140px}
 footer{font-size:12px;color:var(--mut);text-align:center;margin:30px 0 10px}
 .back{border:0;background:none;color:var(--ink);font-weight:700;min-height:44px;cursor:pointer;padding:0}
 [hidden]{display:none!important}
-</style></head><body>
+</style><script>/*good-voice*/(function(){if(!window.speechSynthesis)return;const S=speechSynthesis,orig=S.speak.bind(S);
+const PREF=[/Google US English/i,/Google UK English Female/i,/Microsoft (Aria|Jenny|Sonia|Libby|Ava|Emma).*(Online|Natural)/i,/(Premium|Enhanced|Natural)/i,/^Samantha/i,/^Daniel/i,/^Karen/i,/^Serena/i,/^Moira/i];
+function best(){const vs=S.getVoices().filter(v=>/^en/i.test(v.lang));for(const r of PREF){const v=vs.find(x=>r.test(x.name));if(v)return v}return null}
+S.speak=function(u){const v=best();if(!v)return;u.voice=v;u.lang=v.lang;if(u.rate>0.95)u.rate=0.95;orig(u)};S.getVoices();})();</script></head><body>
 <div class="app" id="app"></div>
 <div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
 <script src="vocab-data.js"></script>

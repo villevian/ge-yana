@@ -26,7 +26,10 @@ main{max-width:980px;margin:0 auto;padding:10px 20px 50px}.top{display:flex;gap:
 .tile.sel{border-color:#c2416b;background:#fbe7ee}.tile.gone{visibility:hidden}.tile.no{border-color:#d9534f;background:#fdecec}
 .done{text-align:center;padding:30px;font-size:20px}.dir{display:inline-flex;border:1.5px solid #c2416b;border-radius:18px;overflow:hidden}.dir button{border:0;background:#fff;color:#9e2d55;padding:4px 12px;font:500 14px "Fira Sans",system-ui,sans-serif;cursor:pointer}.dir button.on{background:#c2416b;color:#fff}
 .empty{text-align:center;color:#6d6e70;padding:30px}footer{max-width:980px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:#77787b}
-@media(max-width:700px){.w{grid-template-columns:28px 1fr 60px 26px}.w .uk{grid-column:2/3;grid-row:2}.modes,.match{grid-template-columns:1fr 1fr}.opts{grid-template-columns:1fr}}</style></head><body>
+@media(max-width:700px){.w{grid-template-columns:28px 1fr 60px 26px}.w .uk{grid-column:2/3;grid-row:2}.modes,.match{grid-template-columns:1fr 1fr}.opts{grid-template-columns:1fr}}</style><script>/*good-voice*/(function(){if(!window.speechSynthesis)return;const S=speechSynthesis,orig=S.speak.bind(S);
+const PREF=[/Google US English/i,/Google UK English Female/i,/Microsoft (Aria|Jenny|Sonia|Libby|Ava|Emma).*(Online|Natural)/i,/(Premium|Enhanced|Natural)/i,/^Samantha/i,/^Daniel/i,/^Karen/i,/^Serena/i,/^Moira/i];
+function best(){const vs=S.getVoices().filter(v=>/^en/i.test(v.lang));for(const r of PREF){const v=vs.find(x=>r.test(x.name));if(v)return v}return null}
+S.speak=function(u){const v=best();if(!v)return;u.voice=v;u.lang=v.lang;if(u.rate>0.95)u.rate=0.95;orig(u)};S.getVoices();})();</script></head><body>
 <header><div class="n">B2+</div><h1>My vocabulary</h1></header>
 <main><div class="top"><a href="index.html">← Contents</a><span class="st" id="st"></span></div>
 <div class="tabs"><button class="on" data-t="list">📖 Words</button><button data-t="train">🎯 Train <b id="tc"></b></button></div>
