@@ -136,7 +136,7 @@ try{const s=JSON.parse(localStorage.getItem("ob2-trainer")||"null");if(s)ST=Obje
 function save(){try{localStorage.setItem("ob2-trainer",JSON.stringify(ST))}catch(e){}}
 const UNITS=VOCAB.units,ITEM={};UNITS.forEach(u=>u.items.forEach(it=>{it.unit=u.u;ITEM[it.id]=it}));
 const mast=id=>ST.m[id]||0;
-function queue(){return Object.keys(ST.seen).filter(id=>ITEM[id]&&mast(id)<2)}
+function queue(){return Object.keys(ST.seen).filter(id=>ITEM[id]&&mast(id)<3)}
 const LVC=["#3d6be0","#1f8a9c","#2e8b57","#c98512","#d4574b","#8e5bd6"],LVI=["🧠","👀","✍️","🔍","⚖️","🎨"];
 const UE={1:"🎬",2:"🏛️",3:"🧰",4:"🏙️",5:"🏃",6:"🏠",7:"🌿",8:"🚔",9:"💼",10:"🎉",11:"🚗",12:"🩺",13:"💍",14:"💰",15:"🍲",16:"📈"};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -147,7 +147,7 @@ function ring(m,g,t,size,label,sub){const r=size/2-8,c=2*Math.PI*r,pm=t?m/t:0,pg
  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#9fd4bb" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*(pm+pg)} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/>
  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${label==="light"?"#23845a":"#ffe680"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*pm} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/>
  <text x="50%" y="47%" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="700" font-size="${size/4.4}" fill="${label==="light"?"#17202a":"#fff"}">${Math.round(pm*100)}%</text>
- <text x="50%" y="66%" text-anchor="middle" font-size="${size/11}" fill="${label==="light"?"#66717d":"#fff"}">${sub||"засвоєно"}</text></svg>`}
+ <text x="50%" y="66%" text-anchor="middle" font-size="${size/11}" fill="${label==="light"?"#66717d":"#fff"}">${sub||"натреновано"}</text></svg>`}
 function pbar(items){const s=stats(items);return `<div class="pbar"><i class="m" style="width:${s.m/s.t*100}%"></i><i class="g" style="width:${s.g/s.t*100}%"></i></div>`}
 
 
@@ -189,34 +189,35 @@ function home(){S=null;const q=queue().length;const T=ST.role==="teacher";const 
  app.innerHTML=`<div class="top"><a class="back" href="../../index.html" style="text-decoration:none">← Мої уроки</a><div class="seg"><button data-r="student" class="${T?"":"on"}">Студент</button><button data-r="teacher" class="${T?"on":""}">Викладач</button></div></div>
  <h1>Тренажер лексики</h1><div class="mut sm">Outcomes Upper-Intermediate · ${UNITS.length} юнітів · ${s.t} чанків</div>
  <div class="dash">${ring(s.m,s.g,s.t,118)}
-  <div class="stats"><div class="st"><b>${s.m}</b><span>засвоєно</span></div><div class="st"><b>${s.g}</b><span>вчу зараз</span></div><div class="st"><b>${st}</b><span>${st===1?"день":"днів"} поспіль 🔥</span></div></div>
+  <p class="sm">«Натреновано» = 3 бали за картки, а не перевірка вільного мовлення.</p><div class="stats"><div class="st"><b>${s.m}</b><span>натреновано</span></div><div class="st"><b>${s.g}</b><span>вчу зараз</span></div><div class="st"><b>${st}</b><span>${st===1?"день":"днів"} поспіль 🔥</span></div></div>
   <div class="goal">🎯 Ще <b>${left}</b> ${left===1?"чанк":"чанків"} до позначки <b>${goal}</b><div class="gbar"><i style="width:${(s.m-gprev)/25*100}%"></i></div></div>
   <div class="week">${wk.map(x=>`<div class="${x.t?"today":""}"><i><b style="height:${x.v?Math.max(12,x.v/mx*100):0}%"></b></i>${x.l}</div>`).join("")}</div></div>
- <div class="revcard"><div class="ico">🔁</div><div class="t"><b>${q} ${q===1?"чанк":"чанків"} на повтор</b><span class="sm mut">${q?"Те, що ще не засвоєно, з різних юнітів":"Почни з будь-якого юніту — незасвоєне з'явиться тут"}</span></div><button class="btn" id="rev" ${q?"":"disabled"}>5 хв</button></div>
+ <div class="revcard"><div class="ico">🔁</div><div class="t"><b>${q} ${q===1?"чанк":"чанків"} на повтор</b><span class="sm mut">${q?"Картки з різних юнітів, які ще варто потренувати":"Почни з будь-якого юніту — картки на повтор з’являться тут"}</span></div><button class="btn" id="rev" ${q?"":"disabled"}>5 хв</button></div>
  ${T?teacherPanel():""}
- <h2>Юніти</h2><div class="ugrid">${UNITS.map(u=>{const x=stats(u.items);return `<button class="uc" data-u="${u.u}"><span class="e">${UE[u.u]||"📘"}</span><span class="no">Unit ${u.u}</span><span class="nm">${esc(u.title)}</span>${pbar(u.items)}<span class="pc">${x.m} з ${x.t} засвоєно</span></button>`}).join("")}</div>
+ <h2>Юніти</h2><div class="ugrid">${UNITS.map(u=>{const x=stats(u.items);return `<button class="uc" data-u="${u.u}"><span class="e">${UE[u.u]||"📘"}</span><span class="no">Unit ${u.u}</span><span class="nm">${esc(u.title)}</span>${pbar(u.items)}<span class="pc">${x.m} з ${x.t} натреновано</span></button>`}).join("")}</div>
  <div class="row2"><button class="btn l" id="dict">📖 Словник</button><button class="btn l" id="les">🖥 Режим уроку</button></div>
+  ${speakingLink()}
  ${voicePicker()}${foot()}`;
  bar(null);
  app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ST.role=b.dataset.r;save();home()});
  $("#rev").onclick=()=>start(reviewSession(10),"Повтор");
  app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(T){ST.f.units=[+b.dataset.u];save()}unitScreen(+b.dataset.u)});
- $("#dict").onclick=()=>dict();$("#les").onclick=()=>lessonMode();
+ $("#dict").onclick=()=>dict();$("#les").onclick=()=>lessonMode();bindSpeaking(home);
  const vs=$("#vsel");if(vs){vs.onchange=()=>{ST.voice=vs.value;save();speak("a gripping story")};$("#vtest").onclick=()=>speak("I burst into tears at the end.")}
  if(T)bindTeacher()}
 function unitScreen(n){const u=UNITS.find(x=>x.u===n);const s=stats(u.items);const T=TASKS[n];window.scrollTo(0,0);
  const parts=Object.keys(u.parts).map(p=>{const its=u.items.filter(i=>i.p===p);const x=stats(its);return `<div class="part"><b>${p}</b>${pbar(its)}<span class="mut">${x.m}/${x.t} · ${esc(u.parts[p])}</span></div>`}).join("");
  app.innerHTML=`<div class="top"><button class="back" id="bk">← Усі юніти</button></div>
- <div class="uhead">${ring(s.m,s.g,s.t,96,"light")}<div><div class="e">${UE[n]||"📘"}</div><div class="mut sm">Unit ${n}</div><h1>${esc(u.title)}</h1><div class="sm mut">${s.m} засвоєно · ${s.g} вчу · ${s.n} нових</div></div></div>
+ <div class="uhead">${ring(s.m,s.g,s.t,96,"light")}<div><div class="e">${UE[n]||"📘"}</div><div class="mut sm">Unit ${n}</div><h1>${esc(u.title)}</h1><div class="sm mut">${s.m} натреновано · ${s.g} вчу · ${s.n} нових</div></div></div>
  <div class="parts">${parts}</div>
  <button class="btn w" id="mix" style="margin:8px 0">▶ Почати · Мікс 10 карток</button>
  <h2>Або обери рівень</h2><div class="lvls">${LV.map((l,i)=>{const c=T.filter(t=>t.level===i+1).length;return `<button class="lvl" data-l="${i+1}" ${c?"":"disabled style='opacity:.45'"}><span class="ic" style="background:${LVC[i]}1f;color:${LVC[i]}">${LVI[i]}</span><span class="t"><b>${i+1} · ${l}</b><span class="sm mut">${c} ${c===1?"завдання":"завдань"}</span></span><span class="go">›</span></button>`}).join("")}</div>
- <div class="row2"><button class="btn l" id="ud">📖 Словник юніту</button><button class="btn l" id="ul">🖥 Урок з юніту</button></div>${foot()}`;
+ <div class="row2"><button class="btn l" id="ud">📖 Словник юніту</button><button class="btn l" id="ul">🖥 Урок з юніту</button></div>${n===1?speakingLink():""}${foot()}`;
  bar(null);$("#bk").onclick=home;
  const f=lv=>({units:[n],part:"",lvl:lv,type:"all"});
  $("#mix").onclick=()=>start(buildSession(f("mix"),ST.n||10),"Unit "+n,f("mix"));
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>start(buildSession(f(b.dataset.l),ST.n||10),"Unit "+n+" · "+LV[b.dataset.l-1],f(b.dataset.l)));
- $("#ud").onclick=()=>dict(n);$("#ul").onclick=()=>{ST.f=Object.assign({},ST.f,{units:[n],part:""});save();lessonMode()}}
+ bindSpeaking(()=>unitScreen(n));$("#ud").onclick=()=>dict(n);$("#ul").onclick=()=>{ST.f=Object.assign({},ST.f,{units:[n],part:""});save();lessonMode()}}
 function voicePicker(){if(!VOICES.length)loadVoices();if(!VOICES.length)return `<div class="sm mut" style="margin:-4px 0 8px">🔊 Англійський голос не знайдено — натисни 🔊 на будь-якій картці, і я підкажу, як його додати.</div>`;const cur=bestVoice();
  return `<label class="sm mut" for="vsel">🔊 Голос озвучення</label><div style="display:flex;gap:8px;margin:4px 0 8px"><select id="vsel">${VOICES.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select><button class="btn l" id="vtest" style="min-width:56px">▶</button></div>`}
 function teacherPanel(){const f=ST.f;const us=new Set(f.units);const parts=[...new Set(UNITS.filter(u=>!us.size||us.has(u.u)).flatMap(u=>Object.keys(u.parts)))].sort();
@@ -303,19 +304,22 @@ R.mark=(c,el,fin)=>{const toks=c.text.split(/\s+/).filter(Boolean);const clean=w
   el.querySelectorAll(".mk").forEach(b=>{const j=+b.dataset.j,s=sel.has(j),g=tgtIdx.has(j);b.classList.remove("sel");if(s&&g)b.classList.add("ok");else if(s&&!g)b.classList.add("no");else if(!s&&g)b.classList.add("miss")});
   const extra=[...sel].some(j=>!tgtIdx.has(j));const ok=found===T.length&&!extra;
   fin(ok,false,`<div class="fb ${ok?"ok":"no"}">${ok?"✓ Усе знайдено!<br>":""}${fbs.join("<br>")}${extra?"<br>Червоним — зайві виділення.":""}</div>`)}]])};
-R.open=(c,el,fin)=>{const use=c.use||[];el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div>${use.length?`<div class="chips" id="uc">${use.map(u=>`<span class="chip" data-u="${esc(u)}">${esc(u)} ${spk(u)}</span>`).join("")}</div>`:""}<textarea id="ta" placeholder="Спочатку скажи вголос, потім запиши…" style="margin-top:10px"></textarea><div class="sm mut" id="uct"></div>`;
- const key=p=>p.toLowerCase().replace(/\b(something|someone|sb|sth|a|an|the|be|my|your)\b/g," ").replace(/[()/…]/g," ").split(/\s+/).filter(w=>w.length>2);
- const ta=$("#ta");const cnt=()=>{const v=ta.value.toLowerCase();let n=0;el.querySelectorAll("#uc .chip").forEach(ch=>{const ws=key(ch.dataset.u);const ok=ws.length&&ws.every(w=>v.includes(w.slice(0,Math.max(3,w.length-2))));ch.classList.toggle("on",!!ok);if(ok)n++});$("#uct").textContent=use.length?`Використано ${n} з ${use.length}`:"";return n};ta.oninput=cnt;cnt();
- bar([["Готово",()=>{const n=cnt();ta.disabled=true;const all=n===use.length;
-  $("#fb").innerHTML=`<div class="card ck"><b>Перевір себе</b>${(c.checklist||[]).map(x=>`<label><input type="checkbox"> ${rich(x)}</label>`).join("")}</div><div class="fb ok"><b>Зразок:</b> ${rich(c.model||"")} ${c.model?spk(c.model):""}</div>`;
-  bar([["Ще попрацюю",()=>{ta.disabled=false;bar([["Готово",()=>R.open(c,el,fin)]])},"l"],["Далі →",()=>{done(all,!all,"");next()}]])}]])};
+R.open=(c,el,fin)=>{
+ const use=c.use||[];
+ el.innerHTML=`<div class="prompt">${rich(c.prompt)}</div><p class="mut sm">Практика з опорою. За це завдання немає автоматичного бала.</p>${use.length?`<div class="chips">${use.map(u=>`<span class="chip">${esc(u)} ${spk(u)}</span>`).join("")}</div>`:""}<textarea id="ta" placeholder="Скажи вголос або запиши свою відповідь…" aria-label="Чернетка відповіді"></textarea>`;
+ const ta=$("#ta"),fb=$("#fb");
+ function practice(){ta.disabled=false;fb.innerHTML="";bar([["Показати зразок",feedback],["Пропустити",next,"l"]]);}
+ function feedback(){ta.disabled=true;fb.innerHTML=`<div class="card ck"><b>Перевір свою відповідь</b>${(c.checklist||[]).map(x=>`<label><input type="checkbox"> ${rich(x)}</label>`).join("")}</div>${c.model?`<div class="fb ok"><b>Один можливий варіант:</b> ${rich(c.model)} ${spk(c.model)}</div>`:""}`;
+ bar([["Спробувати ще раз",()=>{practice();ta.focus()},"l"],["Далі →",()=>{S.openDone=(S.openDone||0)+1;next()}]]);}
+ practice();
+};
 
 /* ===== summary ===== */
-function summary(){const ok=S.res.filter(Boolean).length,tot=S.res.length;const rev=[...S.touched].filter(id=>mast(id)<2);const nw=[...S.newIds];
+function summary(){const ok=S.res.filter(Boolean).length,tot=S.res.length;const rev=[...S.touched].filter(id=>mast(id)<3);const nw=[...S.newIds];
  const learned=[...S.touched].filter(id=>mast(id)>=3&&(S.start[id]||0)<3);const up=[...S.touched].filter(id=>mast(id)>(S.start[id]||0)).length;const st=streak();
- app.innerHTML=`<h1>${ok===tot?"Ідеально! 🎉":ok/tot>=.7?"Чудова робота 👏":"Гарний старт 💪"}</h1>
- <div class="sumhero">${ring(ok,0,tot,104,"light","правильно")}<div><div class="big">${ok} з ${tot}</div><div class="mut">правильних відповідей</div>
-  <div>${up?`<span class="badge">⬆ ${up} ${up===1?"чанк":"чанків"} підросли</span>`:""}${learned.length?`<span class="badge">✅ +${learned.length} засвоєно</span>`:""}${st?`<span class="badge" style="background:#fff4cc;color:#7a5a00">🔥 ${st} ${st===1?"день":"днів"} поспіль</span>`:""}</div></div></div>
+ app.innerHTML=`<h1>Підсумок практики</h1>
+ <div class="sumhero">${tot?ring(ok,0,tot,104,"light","правильно"):""}<div><div class="big">${tot?`${ok} з ${tot}`:"Відкрита практика"}</div><div class="mut">${tot?"правильних відповідей у закритих вправах":"У цій сесії немає закритих вправ."}${S.openDone?` · відкритих вправ зі звіркою: ${S.openDone}`:""}</div>
+  <div>${up?`<span class="badge">⬆ ${up} ${up===1?"чанк":"чанків"} підросли</span>`:""}${learned.length?`<span class="badge">✅ +${learned.length} натреновано</span>`:""}${st?`<span class="badge" style="background:#fff4cc;color:#7a5a00">🔥 ${st} ${st===1?"день":"днів"} поспіль</span>`:""}</div></div></div>
  ${nw.length?`<h2>Нові чанки (${nw.length})</h2><div class="list">${nw.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${itemDots(id)}${spk(ITEM[id].en)}</div>`).join("")}</div>`:""}
  ${rev.length?`<h2>На повтор (${rev.length})</h2><div class="list">${rev.map(id=>`<div class="li"><span class="t"><b>${esc(ITEM[id].en)}</b><span class="sm mut">${esc(ITEM[id].ua)}</span></span>${itemDots(id)}${spk(ITEM[id].en)}</div>`).join("")}</div>`:`<p class="mut">Усі чанки цієї сесії засвоєні 🎉</p>`}${foot()}`;
  const f=S.f;bar([["Ще 5",()=>start(f?buildSession(f,5):reviewSession(5),S.title,f),"l"],["Готово",()=>{f&&f.units&&f.units.length===1?unitScreen(f.units[0]):home()}]])}
@@ -345,6 +349,39 @@ function lessonMode(){const f=Object.assign({},ST.f,{units:ST.f.units.length?ST.
   if(c.ui==="open"&&c.use)body+=`<div class="chips">${c.use.map(u=>`<span class="chip">${esc(u)}</span>`).join("")}</div>`;
   app.innerHTML=`<div class="lesson"><div class="top"><button class="back" id="bk">✕ Вийти</button><span class="mut" style="margin-left:auto">${c.level} · ${LV[c.level-1]} · ${i+1} / ${cards.length}</span></div>${body}<div class="ans" id="an" hidden>${rich(answerText(c))} ${c.ui==="flip"||c.ui==="type"?spk(answerText(c)):""}${c.note?`<div class="mut" style="font-size:22px">${rich(c.note)}</div>`:""}${c.why?`<div class="mut" style="font-size:22px">${rich(c.why)}</div>`:""}</div></div>`;
   $("#bk").onclick=home;bar([["←",()=>{if(i>0){i--;draw()}},"l",i===0],["Відкрити відповідь",()=>{$("#an").hidden=false}],["→",()=>{if(i<cards.length-1){i++;draw()}},"l",i===cards.length-1]])};draw()}
+
+/* ===== Speaking transfer pilot · Unit 1 ===== */
+function speakingLink(){
+ const due=speakingDue();
+ return `<section class="revcard"><div class="ico">🎙️</div><div class="t"><b>Unit 1 · Скажи без підказки</b><span class="sm mut">${due?"Є нова ситуація на повтор.":"Порадь фільм, відреагуй на заперечення й зміни рекомендацію."}</span></div><button class="btn" id="speaking">Відкрити</button></section>`;
+}
+function speakingDue(){return Boolean(ST.transferU1?.date && today()>ST.transferU1.date && !ST.transferU1.reviewed);}
+function bindSpeaking(back){const b=$("#speaking");if(b)b.onclick=()=>showSpeaking(speakingDue()?3:0,back);}
+const SPEAKING_U1=[
+ {title:"1. Згадай",prompt:"Say each phrase out loud before you reveal it. How would you describe (1) a story that keeps you hooked, (2) a surprise that changes the story, and (3) a film that leaves you hopeful?",support:["a gripping story","a plot twist","uplifting"],help:"Звір форму. Не згадала? Повтори зразок і скажи його знову без опори."},
+ {title:"2. Переконай",prompt:"You and a friend have two hours and want to watch something together. Choose a film or series episode (real or invented). In 30–45 seconds, say what it’s about, why it’s worth watching, and who might not enjoy it.",support:["The story revolves around …","What makes it gripping is …","It’s surprisingly uplifting."],twist:"Your friend says: “I don’t want anything heavy tonight. Would you still recommend it?” Explain why, or suggest something else."},
+ {title:"3. Нова ситуація",prompt:"A colleague wants a short podcast for a commute. They like real stories but don’t want anything stressful. Recommend one (real or invented) and explain why it suits them. No phrase list this time.",twist:"Your colleague says: “I only have 20 minutes.” Adapt your recommendation or offer another option."},
+ {title:"Повтор після паузи",prompt:"A friend who rarely reads wants a feel-good book for the weekend. They give up on books with slow beginnings. Recommend one (real or invented), say what drew you in and explain why it’s a good fit. Try before opening the notes.",twist:"Your friend says: “I hate spoilers. Can you tell me why I should keep reading without giving the ending away?”"}
+];
+function showSpeaking(step,back){
+ const p=SPEAKING_U1[step];window.scrollTo(0,0);
+ app.innerHTML=`<div class="top"><button class="back" id="spBack">← Назад</button><span class="mut sm">Unit 1 · Entertainment</span></div>
+ <div class="card" style="margin-top:12px"><h1>${esc(p.title)}</h1><p>${esc(p.prompt)}</p>
+ ${p.support?`<button class="btn l" id="spHelp" aria-expanded="false">${step===0?"Звірити фрази":"Показати опору"}</button><div id="spSupport" hidden>${p.support.map(x=>`<p>${esc(x)} ${spk(x)}</p>`).join("")}${p.help?`<p class="mut sm">${esc(p.help)}</p>`:""}</div>`:""}
+ ${p.twist?`<button class="btn l" id="spTwist" aria-expanded="false">Відкрити репліку співрозмовника</button><p id="spReply" hidden>${esc(p.twist)}</p>`:""}</div>
+ ${step===0&&ST.transferU1?.date?`<p class="sm mut">Повтор: ${speakingDue()?"доступний сьогодні":ST.transferU1.reviewed?"уже пройдено":"відкриється з наступного дня"}.</p>`:""}
+ ${step===2||step===3?`<details class="card" style="margin-top:12px"><summary>Чекліст після відповіді</summary><p>1. Чи зрозуміло, що ти порадила і чому це підходить співрозмовнику?</p><p>2. Чи ти відреагувала на нове обмеження?</p><p>3. Яку фразу з юніту ти згадала сама? Викладач може записати точну фразу й сказати, чи вона природна в цьому контексті. Вдала відповідь іншими словами теж рахується як вирішене завдання, але не доводить, що ти згадала цільовий чанк.</p><p class="mut sm">Тренажер не оцінює мовлення. Можна відповісти вголос собі або обговорити з викладачем. Запис не потрібен.</p></details>`:""}`;
+ $("#spBack").onclick=back;
+ function reveal(btn,block){const b=$(btn);if(b)b.onclick=()=>{$(block).hidden=false;b.setAttribute("aria-expanded","true");b.hidden=true;};}
+ reveal("#spHelp","#spSupport");reveal("#spTwist","#spReply");
+ if(step<2){bar([[step===0?"До розмови →":"До нової ситуації →",()=>showSpeaking(step+1,back)]]);return;}
+ bar([[step===2?"Позначити спробу":"Позначити повтор",()=>{
+  if(step===2){if(!ST.transferU1?.date||ST.transferU1.reviewed)ST.transferU1={date:today(),reviewed:false};}
+  else{ST.transferU1.reviewed=true;}
+  save();back();
+ }]]);
+}
+
 
 home();
 </script></body></html>
